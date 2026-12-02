@@ -118,6 +118,7 @@ body {
 }
 img { max-width: 100%; display: block; }
 a { color: inherit; }
+.inline-link { color: inherit; text-decoration: none; box-shadow: inset 0 -0.35em 0 rgba(245,197,24,.55); overflow-wrap: anywhere; }
 .authors a, footer a { color: inherit; text-decoration: none; box-shadow: inset 0 -0.35em 0 rgba(245,197,24,.55); }
 .authors a:hover, footer a:hover { box-shadow: inset 0 -1.1em 0 rgba(245,197,24,.55); }
 .conference a { color: inherit; text-decoration: none; box-shadow: inset 0 -0.4em 0 rgba(245,197,24,.7); }
