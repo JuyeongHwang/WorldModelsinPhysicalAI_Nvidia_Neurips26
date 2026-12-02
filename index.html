@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Select Broadly, Look Again</title>
-  <meta name="description" content="1st place, AV Causal Scenario Retrieval Challenge: compositional atom scoring and video-language reranking for driving scene retrieval.">
-  <meta property="og:title" content="Select Broadly, Look Again">
-  <meta property="og:description" content="1st place in the AV Causal Scenario Retrieval Challenge (R-Precision 0.445). Two-stage driving scene retrieval: compositional atom scoring, then VideoJev-4B reranking.">
+  <title>Atom2Jev</title>
+  <meta name="description" content="Atom2Jev: Causal Scenario Retrieval via Decision-Model Reranking over Probabilistic Temporal Grounding. 1st place, AV Causal Scenario Retrieval Challenge.">
+  <meta property="og:title" content="Atom2Jev: Causal Scenario Retrieval via Decision-Model Reranking over Probabilistic Temporal Grounding">
+  <meta property="og:description" content="1st place in the AV Causal Scenario Retrieval Challenge (R-Precision 0.445). Probabilistic temporal grounding narrows the search; a VideoJev-4B decision model makes the final ranking.">
   <meta property="og:image" content="static/images/clips/A.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,8 +25,8 @@
 
   <!-- ================= HEADER ================= -->
   <header>
-    <h1>Select Broadly, Look Again</h1>
-    <p class="subtitle">Compositional Atom Scoring and Video-Language Reranking for Driving Scene Retrieval</p>
+    <h1>Atom2Jev</h1>
+    <p class="subtitle">Causal Scenario Retrieval via Decision-Model Reranking over Probabilistic Temporal Grounding</p>
 
     <p class="authors">
       <span><a href="https://yongjuncho.com/" target="_blank" rel="noopener">Yongjun Cho</a><sup>1</sup></span>
@@ -66,7 +66,7 @@
   <h2>Overview</h2>
   <div class="teaser" role="figure" aria-label="Two-stage retrieval overview with real CASCADE scenes">
     <div class="stage">
-      <div class="stage-head">(a) Stage 1: compositional atom scoring <span>· all clips, cheap</span></div>
+      <div class="stage-head">(a) Stage 1 · Probabilistic temporal grounding <span>· every clip, cheap: narrows the search to 100</span></div>
       <div class="flow-row">
         <span class="chip query">“The ego vehicle stops because an adult pedestrian jaywalks.”</span>
         <span class="arrow">→</span>
@@ -75,13 +75,13 @@
       <div class="ranks" id="stage1-ranks"></div>
     </div>
     <div class="stage">
-      <div class="stage-head">(b) Stage 2: VideoJev-4B reranking <span>· top 100 only, query and video read together</span></div>
+      <div class="stage-head">(b) Stage 2 · Decision-model reranking <span class="tag-main">main</span> <span>· VideoJev-4B reads query and video together and decides</span></div>
       <div class="ranks five" id="stage2-ranks"></div>
     </div>
   </div>
   <p class="caption">
-    <b>Select broadly, look again.</b> Stage 1 parses the query into atoms and temporal operators and ranks every clip.
-    Stage 2 re-reads the top 100 with a video-language model. Real CASCADE frames; scores are illustrative.
+    <b>Atoms first, then Jev.</b> Stage 1 grounds atoms in time to cut thousands of clips down to 100 cheaply.
+    Stage 2, the VideoJev-4B decision model, makes the final call on those 100. Real CASCADE frames; scores are illustrative.
   </p>
 
   <!-- ================= ABSTRACT ================= -->
@@ -89,7 +89,7 @@
     <h2>Abstract</h2>
     <p>
       Driving scene retrieval aims to retrieve video clips matching a natural-language query that describes the actions of
-      multiple road users along with the temporal and causal relations among them. We present our two-stage retrieval system
+      multiple road users along with the temporal and causal relations among them. We present <b>Atom2Jev</b>, our two-stage retrieval system
       for the AV Causal Scenario Retrieval Challenge. Stage&nbsp;1 parses each query into a structured formula composed of <em>atoms</em>
       (elementary propositions such as “the ego vehicle stops”) and temporal operators, then ranks all clips by evaluating the
       formula over per-atom, per-timestep probabilities computed once per clip, independently of the query. The atom-scoring
@@ -133,9 +133,35 @@
   <!-- ================= METHOD ================= -->
   <section id="method">
     <h2>Method</h2>
+    <p class="lead-line"><b>Atom2Jev = Atoms → VideoJev.</b> Stage 1 makes the search affordable. Stage 2 makes the decision.</p>
 
-    <h3>1. Query → formula</h3>
-    <p>A rule-based parser maps each query to a formula over 149 atoms and six temporal operators.</p>
+    <div class="stage-block main">
+      <div class="stage-title"><span class="tag-main">main</span> Stage 2 · Decision-model reranking</div>
+      <p>
+        VideoJev-4B reads the full query and the first 20&nbsp;s of the clip together. Its decision head outputs, for every
+        1&nbsp;s cell, the probability that the query holds there. No text is generated. The clip score is
+        \(s_2=\max_i p_i\), and the top 100 are reordered by \(s_2\) alone.
+      </p>
+      <div class="dec-demo" id="dec-demo"></div>
+      <p class="caption"><b>Decision head over time.</b> One probability per 1&nbsp;s cell; the clip is as good as its best moment. Values are illustrative.</p>
+      <ul class="list" style="margin-top:14px">
+        <li>Fine-tuned on 281,602 (query, clip) pairs with per-cell BCE plus a soft temporal-IoU loss.</li>
+        <li>Handles phrasing and concepts the fixed atom vocabulary cannot express.</li>
+      </ul>
+    </div>
+
+    <h3>Stage 2 brings the largest gain</h3>
+    <div class="hbar" id="design-chart"></div>
+    <p class="caption"><b>R-Precision on 300 held-out clips.</b> Stage 1 adds +0.092 over zero-shot VLM annotations; Stage 2 adds +0.131 on top. Dashed: formula matching on ground-truth annotations.</p>
+
+    <div class="stage-block">
+      <div class="stage-title">Stage 1 · Probabilistic temporal grounding <span class="muted-tag">for efficiency</span></div>
+      <p>
+        Cross-encoding every (query, clip) pair is too slow for 6 hours. Stage 1 computes atom probabilities once per clip,
+        independent of the query, then combines them with parameter-free temporal operators to rank every clip in seconds.
+      </p>
+
+      <h4>Query → formula over 149 atoms</h4>
     <div class="table-scroll">
       <table class="plain">
         <thead><tr><th>Operator</th><th>Example phrasing</th><th>Time series \(X(t)\)</th></tr></thead>
@@ -149,7 +175,8 @@
       </table>
     </div>
 
-    <h3>2. Atom probabilities over time</h3>
+
+      <h4>Atom probabilities every 0.5&nbsp;s</h4>
     <div class="grid-3">
       <div class="feat"><b>SigLIP2 · 10 tokens</b><p>Global + 3×3 regional tokens at 2&nbsp;fps.</p></div>
       <div class="feat"><b>Optical flow · 1 token</b><p>96-d motion statistics every 0.5&nbsp;s.</p></div>
@@ -165,7 +192,8 @@
       unlabeled clips; the student never runs a VLM at test time.
     </p>
 
-    <h3>3. Formula evaluated over time</h3>
+
+      <h4>Formula evaluated over time</h4>
     <div class="demo-frame">
       <div class="seg" id="query-seg" role="group" aria-label="Query"></div>
       <div class="seg" id="clip-seg" role="group" aria-label="Clip"></div>
@@ -183,15 +211,7 @@
     </div>
     <p class="caption"><b>Order matters.</b> The same atoms in a different order give a different score. Probabilities are illustrative; the operators are computed live.</p>
 
-    <h3>4. Rerank with VideoJev-4B</h3>
-    <p>
-      The top 100 clips are rescored by a fine-tuned VideoJev-4B that reads the full query and the video together and
-      predicts, for each 1&nbsp;s cell, whether the query holds.
-    </p>
-
-    <h3>Each stage adds accuracy</h3>
-    <div class="hbar" id="design-chart"></div>
-    <p class="caption"><b>R-Precision on 300 held-out clips.</b> Dashed: same formula matching on ground-truth annotations.</p>
+    </div>
 
     <h3>Fits in 6 hours on one A100</h3>
     <div class="budget" aria-label="Time budget: Stage 1 about 2.5 hours, Stage 2 the rest, 40 minute safety margin">
@@ -217,9 +237,9 @@
     <h2>BibTeX</h2>
     <div class="bib-wrap">
       <button class="copy-btn" id="copy-bib" type="button">Copy</button>
-<pre id="bibtex">@techreport{cho2026selectbroadly,
-  title       = {Select Broadly, Look Again: Compositional Atom Scoring and
-                 Video-Language Reranking for Driving Scene Retrieval},
+<pre id="bibtex">@techreport{cho2026atom2jev,
+  title       = {Atom2Jev: Causal Scenario Retrieval via Decision-Model Reranking
+                 over Probabilistic Temporal Grounding},
   author      = {Cho, Yongjun and Hwang, Juyeong},
   institution = {Kakao Mobility and Korea University},
   note        = {1st place, AV Causal Scenario Retrieval Challenge},

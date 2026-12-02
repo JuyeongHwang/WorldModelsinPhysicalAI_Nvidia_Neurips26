@@ -99,6 +99,25 @@
     }, 450);
   }
 
+
+  /* ---------------- Stage 2 decision-head illustration ---------------- */
+  (function () {
+    var el = document.getElementById("dec-demo");
+    if (!el) return;
+    // illustrative per-cell probabilities for "The ego vehicle stops because an adult pedestrian jaywalks."
+    var p = [0.03,0.04,0.05,0.06,0.08,0.12,0.35,0.71,0.88,0.93,0.9,0.77,0.42,0.18,0.09,0.06,0.05,0.04,0.04,0.03];
+    var best = p.indexOf(Math.max.apply(null, p));
+    var cells = p.map(function (v, i) {
+      return '<i class="' + (i === best ? "best" : "") + '" style="background:rgba(var(--data-rgb),' + (0.08 + 0.92 * v).toFixed(3) + ')" data-tip="' + i + "–" + (i + 1) + " s · p = " + v.toFixed(2) + '"></i>';
+    }).join("");
+    el.innerHTML = '<img src="static/images/clips/A.jpg" alt="Example clip">' +
+      '<div><div class="dec-q">“The ego vehicle stops because an adult pedestrian jaywalks.”</div>' +
+      '<div class="dec-cells">' + cells + '</div>' +
+      '<div class="dec-axis"><span>0 s</span><span>5 s</span><span>10 s</span><span>15 s</span><span>20 s</span></div>' +
+      '<div class="dec-score">s<sub>2</sub> = max<sub>i</sub> p<sub>i</sub> = <b>' + p[best].toFixed(2) + '</b> (cell ' + best + '–' + (best + 1) + ' s)</div></div>';
+    [].forEach.call(el.querySelectorAll(".dec-cells i"), function (c) { bindTip(c, c.dataset.tip); });
+  })();
+
   /* ---------------- formula demo ---------------- */
   var T = 40, DT = 0.5; // 20 s clip, 0.5 s steps
   function bump(a, b, peak, base) {
@@ -224,7 +243,7 @@
   var design = [
     ["Zero-shot VLM annotations", 0.100],
     ["Stage 1 (trained atom scorer)", 0.192],
-    ["+ Stage 2 rerank (top 50)", 0.323],
+    ["+ Stage 2 decision model (top 50)", 0.323],
     ["Oracle (GT annotations)", 0.82, true]
   ];
   var dc = document.getElementById("design-chart");
