@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Select Broadly, Look Again</title>
+  <meta name="description" content="1st place, CASCADE Challenge: compositional atom scoring and video-language reranking for driving scene retrieval.">
+  <meta property="og:title" content="Select Broadly, Look Again">
+  <meta property="og:description" content="1st place in the CASCADE Challenge (R-Precision 0.445). Two-stage driving scene retrieval: compositional atom scoring, then VideoJev-4B reranking.">
+  <meta property="og:image" content="static/images/clips/A.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,700;1,400;1,700&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+<div class="container">
+
+  <!-- ================= HEADER ================= -->
+  <header>
+    <h1>Select Broadly, Look Again</h1>
+    <p class="subtitle">Compositional Atom Scoring and Video-Language Reranking for Driving Scene Retrieval</p>
+
+    <p class="authors">
+      <span>Yongjun Cho<sup>1</sup></span>
+      <span>Juyeong Hwang<sup>2</sup></span>
+    </p>
+    <p class="affiliations">
+      <span><sup>1</sup> Kakao Mobility</span>
+      <span><sup>2</sup> Korea University</span>
+    </p>
+    <p class="conference">1st Place, CASCADE Challenge 2026</p>
+    <p class="conference-secondary">Team Alpha Omega · Technical Report</p>
+
+    <!-- Link buttons. Replace each href when the target is public. -->
+    <div class="link-block">
+      <span class="btn disabled" aria-disabled="true" title="Coming soon">
+        <svg viewBox="0 0 384 512" aria-hidden="true"><path d="M64 0C28.7 0 0 28.7 0 64v384c0 35.3 28.7 64 64 64h256c35.3 0 64-28.7 64-64V160H256c-17.7 0-32-14.3-32-32V0H64zm192 0v128h128L256 0z"/></svg>
+        Technical Report (Coming Soon)
+      </span>
+      <a class="btn" href="#code">
+        <svg viewBox="0 0 496 512" aria-hidden="true"><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 26 31.5 26 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8z"/></svg>
+        Code
+      </a>
+      <a class="btn" href="#results">
+        <svg viewBox="0 0 576 512" aria-hidden="true"><path d="M400 0H176c-26.5 0-48.1 21.8-47.1 48.2.2 5.3.4 10.6.7 15.8H24C10.7 64 0 74.7 0 88c0 92.6 33.5 157 78.5 200.7 44.3 43.1 98.3 64.8 138.1 75.8 23.4 6.5 39.4 26 39.4 45.6 0 20.9-17 37.9-37.9 37.9H192c-17.7 0-32 14.3-32 32s14.3 32 32 32h192c17.7 0 32-14.3 32-32s-14.3-32-32-32h-26.1c-20.9 0-37.9-17-37.9-37.9 0-19.6 15.9-39.2 39.4-45.6 39.9-11 93.9-32.7 138.2-75.8C542.5 245 576 180.6 576 88c0-13.3-10.7-24-24-24H446.4c.3-5.2.5-10.4.7-15.8C448.1 21.8 426.5 0 400 0zM48.9 112h84.4c9.1 90.1 29.2 150.3 51.9 190.6-24.9-11-50.8-26.5-73.2-48.3-32-31.1-58-76-63-142.3zm415.2 142.3c-22.4 21.8-48.3 37.3-73.2 48.3 22.7-40.3 42.8-100.5 51.9-190.6h84.4c-5.1 66.3-31.1 111.2-63 142.3z"/></svg>
+        Leaderboard
+      </a>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>1st / 14</b><span>teams on the test leaderboard</span></div>
+      <div class="stat"><b>0.445</b><span>R-Precision (2nd place: 0.434)</span></div>
+      <div class="stat"><b>0.335</b><span>Hard-query R-Precision (2nd place: 0.309)</span></div>
+    </div>
+  </header>
+
+  <!-- ================= TEASER ================= -->
+  <h2>Overview</h2>
+  <div class="teaser" role="figure" aria-label="Two-stage retrieval overview with real CASCADE scenes">
+    <div class="stage">
+      <div class="stage-head">(a) Stage 1: compositional atom scoring <span>· every clip, computed once per clip</span></div>
+      <div class="flow-row">
+        <span class="chip query">“The ego vehicle stops because an adult pedestrian jaywalks.”</span>
+        <span class="arrow">→</span>
+        <span class="chip">rule-based parser</span>
+        <span class="arrow">→</span>
+        <span class="chip formula">(ego stops) <b>because_of</b> (pedestrian jaywalks)</span>
+      </div>
+      <div class="ranks" id="stage1-ranks"></div>
+      <p class="cut-note">Only the top 100 clips per query go on to Stage 2. Dimmed clips fall below the cut.</p>
+    </div>
+    <div class="stage">
+      <div class="stage-head">(b) Stage 2: VideoJev-4B reranking <span>· each (query, clip) pair read together</span></div>
+      <div class="ranks five" id="stage2-ranks"></div>
+    </div>
+  </div>
+  <p class="caption">
+    <b>Select broadly, look again.</b> Stage 1 turns the query into a formula of atoms and evaluates it on per-atom,
+    per-timestep probabilities that were computed once per clip, independent of the query. This ranks every clip cheaply.
+    Stage 2 reads the query text and each surviving clip together with a fine-tuned video-language model and reorders the top 100.
+    Frames are real CASCADE scenes. The scores and correct/wrong marks in this figure are an illustration of the flow, not measured outputs.
+  </p>
+
+  <!-- ================= ABSTRACT ================= -->
+  <section class="abstract">
+    <h2>Abstract</h2>
+    <p>
+      Driving scene retrieval aims to retrieve video clips matching a natural-language query that describes the actions of
+      multiple road users along with the temporal and causal relations among them. We present our two-stage retrieval system
+      for the CASCADE Challenge. Stage&nbsp;1 parses each query into a structured formula composed of <em>atoms</em>
+      (elementary propositions such as “the ego vehicle stops”) and temporal operators, then ranks all clips by evaluating the
+      formula over per-atom, per-timestep probabilities computed once per clip, independently of the query. The atom-scoring
+      model is trained on CASCADE annotations supplemented with soft pseudo-labels distilled from a VLM-based teacher, while
+      requiring no VLM at inference time. Stage&nbsp;2 reranks the top 100 candidates using a fine-tuned video-language model,
+      VideoJev-4B, which jointly processes the full natural-language query and video clip. Our system ranked first on the
+      official test leaderboard with an R-Precision of 0.445 (second place: 0.434), achieving its largest margin on hard
+      compositional queries.
+    </p>
+  </section>
+
+  <!-- ================= INTERACTIVE ================= -->
+  <section>
+    <h2>Why Order Matters: Formulas over Time</h2>
+    <p>
+      A clip matches a query only if its events happen <em>in the stated order</em>. A clip where the ego vehicle stops and a
+      pedestrian walks <em>afterwards</em> does not match “stops <em>while</em> a pedestrian walks”. A single global
+      clip embedding tends to lose this ordering. Stage&nbsp;1 keeps it: every atom has a probability at every 0.5&nbsp;s
+      step, and the operators combine those time series without any learned parameters.
+    </p>
+    <p>Pick a query and a clip to see how the formula is evaluated.</p>
+
+    <div class="demo-frame">
+      <p class="seg-label">Query</p>
+      <div class="seg" id="query-seg" role="group" aria-label="Query"></div>
+      <p class="seg-label">Clip</p>
+      <div class="seg" id="clip-seg" role="group" aria-label="Clip"></div>
+
+      <div class="demo-grid">
+        <div class="demo-clip">
+          <img id="demo-img" src="static/images/clips/A.jpg" alt="">
+          <p id="demo-clip-desc"></p>
+        </div>
+        <div>
+          <div class="demo-formula" id="demo-formula"></div>
+          <div class="tl" id="demo-tl"></div>
+        </div>
+      </div>
+      <div class="score-row" id="score-row"></div>
+      <p class="note" style="margin:14px 0 0">
+        The atom probabilities here are hand-made to show the mechanism. The operators are the real ones from the paper, computed live in your browser.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= METHOD ================= -->
+  <section id="method">
+    <h2>Method</h2>
+
+    <h3>Design path</h3>
+    <p>
+      We first prompted a zero-shot VLM (Qwen3.5-35B-A3B) to write CASCADE-style annotations for each clip and matched the
+      parsed query formula against them. On <em>ground-truth</em> annotations the same matching reaches an R-Precision of
+      0.82, so decomposing queries into atoms is sound. With VLM-written annotations it reached only 0.100: recognising atoms
+      in video was the bottleneck. A dedicated atom scorer trained on CASCADE labels (Stage&nbsp;1) raised this to 0.192.
+      Because it only knows 149 atoms learned from about 2,000 clips, we added a video-language model that reads the raw
+      query (Stage&nbsp;2), which brought it to 0.323.
+    </p>
+
+    <h3>Query representation</h3>
+    <p>
+      An <em>atom</em> \(a\in\mathcal{A}\) is a proposition that can be checked at a single moment of video, such as
+      <em>the ego vehicle stops</em> or <em>the traffic light is red</em>, with \(|\mathcal{A}|=149\). A rule-based parser
+      built from regular-expression patterns maps each query to a formula over atoms and six operators.
+    </p>
+    <div class="table-scroll">
+      <table class="plain">
+        <thead><tr><th>Operator</th><th>Example phrasing</th><th>Time series \(X(t)\)</th></tr></thead>
+        <tbody>
+          <tr><td class="k">while</td><td>“while”, “at the same time as”</td><td>\(\min\{A(t),\,B(t)\}\)</td></tr>
+          <tr><td class="k">before</td><td>“only after”</td><td>\(\min\{\max_{s&lt;t}A(s),\,B(t)\}\)</td></tr>
+          <tr><td class="k">then<sub>k</sub></td><td>“within N seconds”</td><td>\(\min\{\max_{t-k\le s&lt;t}A(s),\,B(t)\}\)</td></tr>
+          <tr><td class="k">because_of</td><td>“because”</td><td>\((B\ \text{because\_of}\ A)(t)=\min\{\max_{s\le t}A(s),\,B(t)\}\)</td></tr>
+          <tr><td class="k">and</td><td>“and”</td><td>\(\min\{A(t),\,B(t)\}\) nested; \(\min_i\max_t X_i(t)\) at top level</td></tr>
+          <tr><td class="k">not</td><td>negated clauses, “only” (no other ego action)</td><td>\(1-\max_{s}X(s)\)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:12px">
+      The clip score is \(s_1(q,v)=\max_{t}X_q(t)\). Because the operators have no parameters, unseen combinations of atoms
+      work out of the box. Queries that fail to parse, or use atoms outside \(\mathcal{A}\), fall back to Cosmos-Embed1
+      text-to-video similarity.
+    </p>
+
+    <h3>Stage 1: compositional atom scoring</h3>
+    <p>Three frozen extractors give 12 feature tokens per 0.5&nbsp;s step, covering different time scales.</p>
+    <div class="grid-3">
+      <div class="feat"><b>SigLIP2 · 10 tokens</b><p>At 2&nbsp;fps: one global token plus a 3×3 grid of regional tokens, so small road users survive pooling.</p></div>
+      <div class="feat"><b>Optical flow · 1 token</b><p>96-d Farneback motion statistics every 0.5&nbsp;s, for ego and agent motion that a single frame cannot show.</p></div>
+      <div class="feat"><b>Cosmos-Embed1 · 1 token</b><p>4&nbsp;s video windows for short actions such as lane changes, plus a window-to-atom-phrase similarity \(u_{a,t}\).</p></div>
+    </div>
+
+    <div class="grid-3" style="margin-top:20px">
+      <div class="grid-item"><img class="media" src="static/images/flow_2s.jpg" alt="Optical flow at 2 seconds: strong flow as the ego vehicle turns"><p><b>2 s</b>: ego vehicle turning</p></div>
+      <div class="grid-item"><img class="media" src="static/images/flow_7s.jpg" alt="Optical flow at 7 seconds: almost no flow while a pedestrian crosses"><p><b>7 s</b>: ego stopped, pedestrian crossing</p></div>
+      <div class="grid-item"><img class="media" src="static/images/flow_16s.jpg" alt="Optical flow at 16 seconds: uniform flow as the ego vehicle drives on"><p><b>16 s</b>: ego driving on</p></div>
+    </div>
+    <p class="caption">
+      <b>Optical flow on one clip.</b> The flow field separates “ego stops” from “ego moves” directly, which is hard to read off a single frame.
+    </p>
+
+    <h4>Atom scorer</h4>
+    <p>
+      The 12 tokens are projected to \(d=384\) and passed through a 4-layer Transformer encoder, giving \(h_{t,1..12}\).
+      A learned atom embedding \(e_a\) and bias \(b_a\) score them with a smooth maximum over tokens:
+    </p>
+    <div class="eq">\[ z_{a,t}=\log\sum_{j=1}^{12}\exp\!\big(\langle h_{t,j},e_a\rangle/\sqrt{d}\big)+b_a+g(u_{a,t}) \]</div>
+    <p>
+      \(P_{a,t}\) is \(\sigma(z_{a,t})\) averaged over six seeds. Training uses the 2,065 annotated CASCADE clips with three
+      BCE terms: per step, per clip (max over time) and per query, where the query loss runs through the exact operators used
+      at inference. Each model trains for 30 epochs with AdamW and SWA over the last 12 epochs, about 14 minutes on one B200.
+    </p>
+
+    <h4>Distillation from a VLM teacher</h4>
+    <p>
+      Labeled data is small, so we distill a VLM into Stage&nbsp;1. The teacher is the same architecture with one extra
+      clip-level input: Qwen3.5-35B-A3B sees 16 frames and gives \(p(\text{yes})\) for each atom. Four teachers produce soft
+      pseudo-labels for 10,000 unlabeled PhysicalAI-AV clips. The submitted student never sees a VLM; it trains on the labeled
+      clips plus the pseudo-labeled ones (per-step and per-clip terms only, weight 0.5).
+    </p>
+
+    <h3>Stage 2: VideoJev-4B reranking</h3>
+    <p>
+      Stage&nbsp;1 can only express what its 149 atoms cover. Stage&nbsp;2 rescores the top 100 with VideoJev-4B, a
+      video-language model with a decision head that returns one logit per option instead of generating text. The input is the
+      first 20&nbsp;s of the clip at 2&nbsp;fps, the full query, and one option per 1&nbsp;s cell. The clip score is
+      \(s_2=\max_i p_i\), and the top 100 are reordered by \(s_2\) alone.
+    </p>
+    <p>
+      We fine-tune on 281,602 (query, clip) pairs. A cell is positive if its centre falls inside a ground-truth interval.
+      The loss adds a soft temporal IoU term to BCE for matching clips:
+    </p>
+    <div class="eq">\[ \mathcal{L}=\mathcal{L}_{\text{BCE}}+\lambda\,\mathbb{1}\Big[\sum_i y_i>0\Big]\Big(1-\frac{\sum_i d_i p_i y_i}{\sum_i d_i\,(y_i+p_i(1-y_i))}\Big),\quad \lambda=2 \]</div>
+    <p>The vision encoder is frozen; the language model and decision head train for 3 epochs on 8 H200 GPUs (DeepSpeed ZeRO-2).</p>
+
+    <h3>Running inside a 6-hour budget</h3>
+    <p>
+      The submission runs offline on one A100 (80&nbsp;GB) within 6 hours, and every feature is extracted at test time.
+      Stage&nbsp;1 runs first and writes a complete ranking, so a valid submission exists early. Stage&nbsp;2 uses the remaining
+      time minus a 40-minute margin and replaces the Stage&nbsp;1 file only if it finishes every query.
+    </p>
+    <div class="budget" aria-label="Time budget: Stage 1 about 2.5 hours, Stage 2 about 2 hours 50 minutes, 40 minute safety margin">
+      <div class="b1" style="flex:150">Stage 1 · ≈2.5 h</div>
+      <div class="b2" style="flex:170">Stage 2 · remaining time</div>
+      <div class="b3" style="flex:40">40 min</div>
+    </div>
+    <div class="budget-axis"><span>0 h</span><span>2.5 h</span><span>6 h</span></div>
+  </section>
+
+  <!-- ================= RESULTS ================= -->
+  <section id="results">
+    <h2>Results</h2>
+
+    <h3>Design path</h3>
+    <p>R-Precision on 300 held-out clips, models trained on the train split only.</p>
+    <div class="hbar" id="design-chart"></div>
+    <p class="caption"><b>Each step of the design.</b> The dashed bar applies the same formula matching to ground-truth annotations, an upper bound for the atom decomposition.</p>
+
+    <h3>Official test leaderboard</h3>
+    <p>About 2,000 queries over about 600 private test clips. Underlined: best in the column.</p>
+    <div class="table-scroll">
+      <table class="lb" id="leaderboard">
+        <thead>
+          <tr><th></th><th></th><th colspan="4" style="text-align:center">R-Precision</th><th></th><th></th></tr>
+          <tr><th>#</th><th>Team</th><th>All</th><th>Easy</th><th>Med.</th><th>Hard</th><th>MAP</th><th>R@10</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <button class="toggle-btn" id="lb-toggle" type="button">Show all 14 teams</button>
+
+    <h3>Where the margin comes from</h3>
+    <p>
+      On Easy and Medium queries the top three teams are within 0.01 of each other. On Hard compositional queries we lead
+      second place by 0.026 and third by 0.042.
+    </p>
+    <div class="diff-chart" id="diff-chart"></div>
+    <div class="legend"><span><i style="background:var(--data)"></i>Ours (Alpha Omega)</span><span><i style="background:var(--data-other)"></i>2nd and 3rd place</span></div>
+
+    <h3>Limitations</h3>
+    <ul class="list">
+      <li>A relevant clip that Stage&nbsp;1 leaves outside the top 100 cannot be recovered by Stage&nbsp;2.</li>
+      <li>Stage&nbsp;2 reads only the first 20&nbsp;s of each clip.</li>
+      <li>Concepts outside the 149-atom vocabulary rely on the bi-encoder fallback in Stage&nbsp;1.</li>
+      <li>The Easy–Hard gap (0.567 vs 0.335) is far larger than the gap between top teams: compositional queries remain the main open problem.</li>
+    </ul>
+  </section>
+
+  <!-- ================= CODE ================= -->
+  <section id="code">
+    <h2>Code</h2>
+    <p>
+      The release contains exactly the files that went into the submitted Docker image, with comments restored.
+      Model weights are not included. The entry point is <code>submission/run_two_stage.py</code>.
+    </p>
+<pre>code/
+├── submission/
+│   ├── run_two_stage.py      # entry point: Stage 1, then Stage 2 within the time budget
+│   ├── predict.py            # Stage 1: features → atom scorer ensemble → formula ranking
+│   ├── rerank_sentences.py   # Stage 2: VideoJev-4B rerank of each query's top 100
+│   ├── siglip_worker.py      # SigLIP2 features (separate interpreter)
+│   ├── cosmos_worker.py      # Cosmos-Embed1 windows and atom similarities (separate interpreter)
+│   ├── Dockerfile, submission.yaml, requirements*.txt
+│   └── weights/              # configs only; checkpoints not included
+├── src/scene_retrieval/
+│   ├── nl2dsl.py             # rule-based query parser (query → formula)
+│   ├── metrics.py            # R-Precision, MAP, Recall@10
+│   └── learned/              # atom scorer, features, flow, operators (dsl.py), training, distillation
+└── vendor/VideoJev/          # VideoJev runtime shim (Apache-2.0)</pre>
+    <p>The container reads <code>/input/queries.jsonl</code> and <code>/input/videos.jsonl</code> and writes <code>/output/predictions.jsonl</code> with up to 100 ranked clip ids per query.</p>
+  </section>
+
+  <!-- ================= BIBTEX ================= -->
+  <section>
+    <h2>BibTeX</h2>
+    <div class="bib-wrap">
+      <button class="copy-btn" id="copy-bib" type="button">Copy</button>
+<pre id="bibtex">@techreport{cho2026selectbroadly,
+  title       = {Select Broadly, Look Again: Compositional Atom Scoring and
+                 Video-Language Reranking for Driving Scene Retrieval},
+  author      = {Cho, Yongjun and Hwang, Juyeong},
+  institution = {Kakao Mobility and Korea University},
+  note        = {1st place, CASCADE Challenge 2026},
+  year        = {2026}
+}</pre>
+    </div>
+  </section>
+
+  <footer>
+    Yongjun Cho (Kakao Mobility) · Juyeong Hwang (Korea University)
+  </footer>
+</div>
+
+<div class="tooltip" id="tooltip" role="tooltip"></div>
+<script src="static/js/main.js"></script>
+</body>
+</html>

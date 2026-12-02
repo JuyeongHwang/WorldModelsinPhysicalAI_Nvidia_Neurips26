@@ -1,0 +1,248 @@
+(function () {
+  "use strict";
+  var IMG = "static/images/clips/";
+  var tip = document.getElementById("tooltip");
+
+  function showTip(e, html) {
+    tip.innerHTML = html;
+    tip.style.opacity = 1;
+    var x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+    tip.style.left = x + "px";
+    tip.style.top = (e.clientY + 14) + "px";
+  }
+  function hideTip() { tip.style.opacity = 0; }
+  function bindTip(el, html) {
+    el.addEventListener("mousemove", function (e) { showTip(e, html); });
+    el.addEventListener("mouseleave", hideTip);
+  }
+
+  /* ---------------- overview figure ---------------- */
+  // Scene k = clip letter; scores are illustrative (same as the paper figure).
+  var stage1 = [["A", 1, 1.5], ["D", 4, 1.25], ["B", 2, 1.15], ["C", 3, 1.0], ["E", 5, 0.75], ["F", 6, 0.55], ["G", 7, 0.35], ["H", 8, 0.2]];
+  var stage2 = [["A", 1, 0.92, true], ["B", 2, 0.85, true], ["C", 3, 0.78, true], ["D", 4, 0.15, false], ["E", 5, 0.08, false]];
+
+  var s1 = document.getElementById("stage1-ranks");
+  stage1.forEach(function (r, i) {
+    var cut = i >= 5;
+    s1.insertAdjacentHTML("beforeend",
+      '<div class="rk' + (cut ? " cut" : "") + '"><img src="' + IMG + r[0] + '.jpg" alt="Scene ' + r[1] + '">' +
+      '<span class="no">' + (i + 1) + '</span>' +
+      '<div class="lbl"><span>Scene ' + r[1] + '</span></div>' +
+      '<div class="bar" style="width:' + (r[2] / 1.5 * 100) + '%"></div></div>');
+  });
+  var s2 = document.getElementById("stage2-ranks");
+  stage2.forEach(function (r, i) {
+    s2.insertAdjacentHTML("beforeend",
+      '<div class="rk"><img src="' + IMG + r[0] + '.jpg" alt="Scene ' + r[1] + '">' +
+      '<span class="no">' + (i + 1) + '</span>' +
+      '<div class="lbl"><span>Scene ' + r[1] + '</span>' +
+      (r[3] ? '<span class="ok">✓ match</span>' : '<span class="wrong">✗ no match</span>') + '</div>' +
+      '<div class="bar" style="width:' + (r[2] * 100) + '%"></div></div>');
+  });
+
+  /* ---------------- formula demo ---------------- */
+  var T = 40, DT = 0.5; // 20 s clip, 0.5 s steps
+  function bump(a, b, peak, base) {
+    // smooth plateau between a and b seconds (1 s ramps)
+    var out = [];
+    for (var i = 0; i < T; i++) {
+      var t = i * DT;
+      var up = 1 / (1 + Math.exp(-(t - a) * 3.5));
+      var down = 1 / (1 + Math.exp((t - b) * 3.5));
+      out.push(base + (peak - base) * up * down);
+    }
+    return out;
+  }
+  var clips = {
+    c1: {
+      img: "B", label: "Clip 1: pedestrian crosses, ego waits",
+      desc: "A pedestrian walks across the road (jaywalking) from about 2 s to 8 s. The ego vehicle stops from about 6 s.",
+      atoms: { stop: bump(6, 14, 0.92, 0.05), walk: bump(2, 8.5, 0.9, 0.06), jay: bump(2.5, 8, 0.85, 0.04) }
+    },
+    c2: {
+      img: "D", label: "Clip 2: ego stops first, pedestrian later",
+      desc: "The ego vehicle stops at a stop sign from about 2 s to 8 s and drives off. A pedestrian walks on the crosswalk from about 11 s.",
+      atoms: { stop: bump(2, 8, 0.9, 0.05), walk: bump(11, 17, 0.88, 0.06), jay: bump(11, 13, 0.08, 0.03) }
+    }
+  };
+  var atomName = { stop: "ego stops", walk: "pedestrian walks", jay: "pedestrian jaywalks" };
+
+  // Operators, as in the paper (Eq. 2 and text).
+  function maxArr(x) { return Math.max.apply(null, x); }
+  var ops = {
+    "while": function (A, B) { return A.map(function (v, t) { return Math.min(v, B[t]); }); },
+    "because_of": function (B, A) { // (B because_of A)(t) = min(max_{s<=t} A(s), B(t))
+      var run = 0; return B.map(function (v, t) { run = Math.max(run, A[t]); return Math.min(run, v); });
+    },
+    "not": function (X) { var m = 1 - maxArr(X); return X.map(function () { return m; }); }
+  };
+
+  var queries = {
+    q1: {
+      text: "The ego vehicle stops while an adult pedestrian walks.",
+      formula: '(ego stops) <b>while</b> (pedestrian walks)',
+      atoms: ["stop", "walk"],
+      evalq: function (a) { var X = ops["while"](a.stop, a.walk); return { series: X, score: maxArr(X), how: "s<sub>1</sub> = max<sub>t</sub> X(t)" }; }
+    },
+    q2: {
+      text: "The ego vehicle stops because an adult pedestrian jaywalks.",
+      formula: '(ego stops) <b>because_of</b> (pedestrian jaywalks)',
+      atoms: ["stop", "jay"],
+      evalq: function (a) { var X = ops["because_of"](a.stop, a.jay); return { series: X, score: maxArr(X), how: "s<sub>1</sub> = max<sub>t</sub> X(t)" }; }
+    },
+    q3: {
+      text: "The ego vehicle stops, and no pedestrian jaywalks.",
+      formula: '(ego stops) <b>and</b> <b>not</b> (pedestrian jaywalks)',
+      atoms: ["stop", "jay"],
+      evalq: function (a) {
+        var notJ = ops["not"](a.jay);
+        var X = a.stop.map(function (v, t) { return Math.min(v, notJ[t]); });
+        // top-level conjunction: conjuncts need not hold at the same moment
+        return { series: X, score: Math.min(maxArr(a.stop), maxArr(notJ)), how: "s<sub>1</sub> = min<sub>i</sub> max<sub>t</sub> X<sub>i</sub>(t)" };
+      }
+    }
+  };
+
+  var state = { q: "q1", c: "c1" };
+  var qSeg = document.getElementById("query-seg");
+  var cSeg = document.getElementById("clip-seg");
+  Object.keys(queries).forEach(function (k) {
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = "“" + queries[k].text + "”"; b.dataset.k = k;
+    b.addEventListener("click", function () { state.q = k; render(); });
+    qSeg.appendChild(b);
+  });
+  Object.keys(clips).forEach(function (k) {
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = clips[k].label; b.dataset.k = k;
+    b.addEventListener("click", function () { state.c = k; render(); });
+    cSeg.appendChild(b);
+  });
+
+  function cellRow(name, series, isRes) {
+    var cells = series.map(function (v, i) {
+      return '<i style="background:rgba(var(--data-rgb),' + (0.06 + 0.94 * v).toFixed(3) + ')" data-t="' + (i * DT).toFixed(1) + '" data-v="' + v.toFixed(2) + '"></i>';
+    }).join("");
+    return '<div class="name' + (isRes ? " res" : "") + '">' + name + '</div>' +
+      '<div class="cells' + (isRes ? " res" : "") + '" data-name="' + name + '">' + cells + '</div>' +
+      '<div class="val">' + maxArr(series).toFixed(2) + '</div>';
+  }
+
+  function render() {
+    [].forEach.call(qSeg.children, function (b) { b.setAttribute("aria-pressed", b.dataset.k === state.q); });
+    [].forEach.call(cSeg.children, function (b) { b.setAttribute("aria-pressed", b.dataset.k === state.c); });
+    var q = queries[state.q], c = clips[state.c];
+    document.getElementById("demo-img").src = IMG + c.img + ".jpg";
+    document.getElementById("demo-img").alt = c.label;
+    document.getElementById("demo-clip-desc").textContent = c.desc;
+    document.getElementById("demo-formula").innerHTML = q.formula;
+
+    var r = q.evalq(c.atoms);
+    var html = '<div></div><div class="tl-axis"><span>atom probability P<sub>a,t</sub></span><span>max</span></div><div></div>';
+    q.atoms.forEach(function (a) { html += cellRow(atomName[a], c.atoms[a], false); });
+    html += cellRow("formula X(t)", r.series, true);
+    html += '<div></div><div class="tl-axis"><span>0 s</span><span>5 s</span><span>10 s</span><span>15 s</span><span>20 s</span></div><div></div>';
+    var tl = document.getElementById("demo-tl");
+    tl.innerHTML = html;
+    [].forEach.call(tl.querySelectorAll(".cells i"), function (cell) {
+      cell.addEventListener("mousemove", function (e) {
+        showTip(e, cell.parentNode.dataset.name + " · t = " + cell.dataset.t + " s · " + cell.dataset.v);
+      });
+      cell.addEventListener("mouseleave", hideTip);
+    });
+
+    // scores of this query on both clips
+    var row = document.getElementById("score-row");
+    row.innerHTML = Object.keys(clips).map(function (k) {
+      var s = q.evalq(clips[k].atoms).score;
+      return '<div class="score-box' + (k === state.c ? " active" : "") + '"><small>' + clips[k].label + '</small>' +
+        '<b>s<sub>1</sub> = ' + s.toFixed(2) + '</b><small>' + q.evalq(clips[k].atoms).how + '</small></div>';
+    }).join("");
+  }
+  render();
+
+  /* ---------------- design path chart ---------------- */
+  var design = [
+    ["Zero-shot VLM annotations", 0.100],
+    ["Stage 1 (trained atom scorer)", 0.192],
+    ["+ Stage 2 rerank (top 50)", 0.323],
+    ["Oracle (GT annotations)", 0.82, true]
+  ];
+  var dc = document.getElementById("design-chart");
+  design.forEach(function (d) {
+    var w = d[1] / 0.9 * 100;
+    dc.insertAdjacentHTML("beforeend",
+      '<div class="lab">' + d[0] + '</div>' +
+      '<div class="track"><div class="fill' + (d[2] ? " oracle" : "") + '" style="width:' + w + '%"></div>' +
+      '<span class="v" style="left:' + w + '%">' + d[1].toFixed(d[1] === 0.82 ? 2 : 3) + '</span></div>');
+    bindTip(dc.lastElementChild, d[0] + ": R-Precision " + d[1]);
+  });
+
+  /* ---------------- leaderboard ---------------- */
+  var lb = [
+    [1, "Alpha Omega (Ours)", 0.445, 0.567, 0.440, 0.335, 0.441, 0.395],
+    [2, "Crash Test Dummies", 0.434, 0.562, 0.439, 0.309, 0.447, 0.394],
+    [3, "Jonas Zielke", 0.426, 0.557, 0.436, 0.293, 0.453, 0.391],
+    [4, "ERA_world", 0.385, 0.520, 0.402, 0.242, 0.411, 0.358],
+    [5, "cambridgeXminimal", 0.384, 0.503, 0.385, 0.272, 0.392, 0.363],
+    [6, "SIMFORGE (Michael)", 0.322, 0.447, 0.328, 0.200, 0.323, 0.274],
+    [7, "TraVELers", 0.306, 0.448, 0.283, 0.197, 0.286, 0.277],
+    [8, "Nan-zero tensors", 0.273, 0.405, 0.268, 0.152, 0.277, 0.248],
+    [9, "Yameteshka", 0.272, 0.360, 0.295, 0.167, 0.260, 0.246],
+    [10, "Cascade Baseline", 0.264, 0.405, 0.271, 0.125, 0.266, 0.228],
+    [11, "Causalnova", 0.209, 0.291, 0.198, 0.142, 0.197, 0.179],
+    [12, "ChansDriver", 0.193, 0.306, 0.192, 0.088, 0.183, 0.164],
+    [13, "Step by Steppe", 0.148, 0.228, 0.118, 0.104, 0.126, 0.122],
+    [14, "Auto Drivers", 0.059, 0.070, 0.050, 0.057, 0.055, 0.051]
+  ];
+  var best = [];
+  for (var c = 2; c < 8; c++) best[c] = Math.max.apply(null, lb.map(function (r) { return r[c]; }));
+  var tbody = document.querySelector("#leaderboard tbody");
+  lb.forEach(function (r) {
+    var cls = r[0] === 1 ? "ours" : (r[1] === "Cascade Baseline" ? "base" : "");
+    if (r[0] > 5 && r[1] !== "Cascade Baseline") cls += " extra";
+    var tds = '<td>' + r[0] + '</td><td>' + r[1] + '</td>';
+    for (var c = 2; c < 8; c++) tds += '<td' + (r[c] === best[c] ? ' class="best"' : '') + '>' + r[c].toFixed(3) + '</td>';
+    tbody.insertAdjacentHTML("beforeend", '<tr class="' + cls.trim() + '">' + tds + '</tr>');
+  });
+  var tbl = document.getElementById("leaderboard");
+  var tg = document.getElementById("lb-toggle");
+  tg.addEventListener("click", function () {
+    var all = tbl.classList.toggle("all");
+    tg.textContent = all ? "Show top 5 and baseline" : "Show all 14 teams";
+  });
+
+  /* ---------------- difficulty chart ---------------- */
+  var teams = lb.slice(0, 3);
+  var groups = [["Easy", 3], ["Medium", 4], ["Hard", 5]];
+  var dchart = document.getElementById("diff-chart");
+  var shortName = ["Ours", "2nd", "3rd"];
+  groups.forEach(function (g) {
+    var bars = teams.map(function (t, i) {
+      return '<div class="col' + (i === 0 ? " ours" : "") + '" data-tip="' + t[1] + ' · ' + g[0] + ': ' + t[g[1]].toFixed(3) + '">' +
+        '<span class="num">' + t[g[1]].toFixed(3) + '</span>' +
+        '<div class="b" style="height:' + (t[g[1]] / 0.6 * 100) + '%"></div></div>';
+    }).join("");
+    var names = shortName.map(function (n) { return '<span>' + n + '</span>'; }).join("");
+    dchart.insertAdjacentHTML("beforeend",
+      '<div class="diff-group"><h4>' + g[0] + '</h4><div class="diff-bars">' + bars + '</div><div class="diff-names">' + names + '</div></div>');
+  });
+  [].forEach.call(dchart.querySelectorAll(".col"), function (el) { bindTip(el, el.dataset.tip); });
+
+  /* ---------------- bibtex copy ---------------- */
+  document.getElementById("copy-bib").addEventListener("click", function () {
+    var btn = this, txt = document.getElementById("bibtex").textContent;
+    var done = function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, function () {});
+  });
+
+  /* ---------------- math ---------------- */
+  window.addEventListener("load", function () {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [{ left: "\\[", right: "\\]", display: true }, { left: "\\(", right: "\\)", display: false }],
+        throwOnError: false
+      });
+    }
+  });
+})();
