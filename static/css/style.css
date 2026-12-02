@@ -228,6 +228,28 @@ pre {
 
 footer { margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--hairline); text-align: center; font-size: 0.8em; color: #999999; }
 
+
+/* ---------- qualitative retrievals ---------- */
+.qual { display: grid; gap: 18px; }
+.qrow { display: grid; gap: 8px; }
+.qtext { font-size: 0.95em; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-style: italic; }
+.qtype { font-style: normal; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; background: #eeeeee; color: var(--subheading); padding: 1px 7px; border-radius: 4px; }
+.qscore { font-style: normal; font-size: 13px; color: var(--caption); margin-left: auto; }
+.qrow.fail .qscore { color: var(--bad); font-weight: 700; }
+.qclips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.qclip { position: relative; border-radius: 6px; overflow: hidden; box-shadow: var(--shadow-media); }
+.qclip .flip { aspect-ratio: 16/9; background-size: 1000% 100%; background-repeat: no-repeat; }
+.qclip.hit { outline: 3px solid var(--good); outline-offset: -3px; }
+.qclip.miss { outline: 3px solid var(--bad); outline-offset: -3px; }
+.qclip .no { position: absolute; top: 5px; left: 5px; background: rgba(0,0,0,.72); color: #fff; font-size: 12px; font-weight: 700; padding: 0 6px; border-radius: 4px; }
+.qclip .mark { position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; }
+.qclip.hit .mark { background: var(--good); }
+.qclip.miss .mark { background: var(--bad); }
+@media (max-width: 760px) {
+  .qclips { grid-template-columns: repeat(3, 1fr); }
+  .qscore { margin-left: 0; }
+}
+
 /* ---------- small screens ---------- */
 @media (max-width: 760px) {
   .container { padding: 28px 16px; }

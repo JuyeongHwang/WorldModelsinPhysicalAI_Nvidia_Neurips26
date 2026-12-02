@@ -40,6 +40,39 @@
       '<div class="bar" style="width:' + (r[2] * 100) + '%"></div></div>');
   });
 
+
+  /* ---------------- qualitative retrievals (real Stage 1 output, held-out clips) ---------------- */
+  var QUAL = [{"q":"The ego vehicle stops because a solid red traffic light is active.","type":"because","R":43,"top":[["2ce94dfa",true],["acac0ab7",true],["5ef5bd19",true],["d4cb038b",true],["1bd01274",true]]},{"q":"The ego vehicle stops because a car comes to a full stop.","type":"because","R":15,"top":[["1616b6b6",true],["2ec23844",true],["5efd1f84",true],["4c20282b",true],["b57e537a",true]]},{"q":"A traffic light shows red while a person walks.","type":"while","R":9,"top":[["862c5fdd",true],["2ce94dfa",true],["a23d3cb5",true],["5d4dfa40",true],["e63fa44f",true]]},{"q":"A car turns while a traffic light shows green.","type":"while","R":8,"top":[["99f9c05b",true],["c41e51b4",true],["fc6c3f38",true],["0632c32e",false],["d8509bba",true]]},{"q":"The ego vehicle stops while a traffic light shows red, and afterwards a traffic light shows green.","type":"while + after","R":11,"top":[["2ce94dfa",false],["5ef5bd19",true],["d4cb038b",true],["0c153979",false],["76b22a8d",true]]},{"q":"A car parks.","type":"single","R":25,"top":[["bb2a9361",true],["5a38c294",true],["9b070939",false],["7e2a9ab7",true],["1a378e22",true]]},{"q":"The ego vehicle yields after a road user parks.","type":"after","R":5,"top":[["5c465e99",false],["1a378e22",false],["d8509bba",false],["48f7546a",false],["064e7a15",false]]}];
+  var NF = 10; // frames per sprite (0, 2, ..., 18 s)
+  var qual = document.getElementById("qual");
+  QUAL.forEach(function (row) {
+    var hits = row.top.filter(function (c) { return c[1]; }).length;
+    var cells = row.top.map(function (c, i) {
+      return '<div class="qclip ' + (c[1] ? "hit" : "miss") + '">' +
+        '<div class="flip" style="background-image:url(static/images/results/' + c[0] + '.jpg)"></div>' +
+        '<span class="no">' + (i + 1) + '</span>' +
+        '<span class="mark">' + (c[1] ? "✓" : "✗") + '</span></div>';
+    }).join("");
+    qual.insertAdjacentHTML("beforeend",
+      '<div class="qrow' + (hits === 0 ? " fail" : "") + '"><div class="qtext"><span class="qtype">' + row.type + '</span>“' + row.q + '”' +
+      '<span class="qscore">' + hits + ' / 5 correct</span></div><div class="qclips">' + cells + '</div></div>');
+  });
+  var flips = [].slice.call(document.querySelectorAll(".flip"));
+  var frame = 0, visible = new Set();
+  function setFrame(el, f) { el.style.backgroundPosition = (f / (NF - 1) * 100) + "% 0"; }
+  flips.forEach(function (el) { setFrame(el, 4); });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) visible.add(e.target); else visible.delete(e.target); });
+    });
+    flips.forEach(function (el) { io.observe(el); });
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduce) setInterval(function () {
+      frame = (frame + 1) % NF;
+      visible.forEach(function (el) { setFrame(el, frame); });
+    }, 450);
+  }
+
   /* ---------------- formula demo ---------------- */
   var T = 40, DT = 0.5; // 20 s clip, 0.5 s steps
   function bump(a, b, peak, base) {
