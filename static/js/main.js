@@ -16,6 +16,32 @@
     el.addEventListener("mouseleave", hideTip);
   }
 
+
+  /* ---------------- theme toggle ---------------- */
+  var root = document.documentElement;
+  var themeBtns = [].slice.call(document.querySelectorAll("[data-theme-set]"));
+  function currentTheme() {
+    var t = root.getAttribute("data-theme");
+    if (t) return t;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  function paintToggle() {
+    var t = currentTheme();
+    themeBtns.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.themeSet === t); });
+  }
+  themeBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      root.setAttribute("data-theme", b.dataset.themeSet);
+      try { localStorage.setItem("theme", b.dataset.themeSet); } catch (e) {}
+      paintToggle();
+    });
+  });
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    if (mq.addEventListener) mq.addEventListener("change", paintToggle);
+  }
+  paintToggle();
+
   /* ---------------- overview figure ---------------- */
   // Scene k = clip letter; scores are illustrative (same as the paper figure).
   var stage1 = [["A", 1, 1.5], ["D", 4, 1.25], ["B", 2, 1.15], ["C", 3, 1.0], ["E", 5, 0.75], ["F", 6, 0.55], ["G", 7, 0.35], ["H", 8, 0.2]];
