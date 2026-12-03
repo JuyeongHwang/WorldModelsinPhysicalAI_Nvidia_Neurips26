@@ -189,6 +189,7 @@
     <div class="feat-panel" id="feat-panel">
       <div class="feat-view" data-feat="siglip">
         <p class="feat-what"><b>What is in the frame.</b> Every frame at 2&nbsp;fps gives 1 token for the whole image and 9 tokens for a 3×3 grid, so the model can tell <i>where</i> something is.</p>
+        <dl class="io"><div><dt>Input</dt><dd>One frame every 0.5&nbsp;s (image only).</dd></div><div><dt>Output</dt><dd>10 image embeddings per frame: the whole image and 9 regions.</dd></div><div><dt>Compared with</dt><dd>Nothing. No text is used here; the embeddings go straight into the Transformer, which learns each atom from labels.</dd></div></dl>
         <div class="grid-3">
           <div class="grid-item"><div class="sig"><img class="media" src="static/images/frame_2s.jpg" alt="Frame at 2 seconds with a 3 by 3 grid"><span class="sig-g">global</span><div class="sig-grid"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div></div><p><b>2 s</b></p></div>
           <div class="grid-item"><div class="sig"><img class="media" src="static/images/frame_7s.jpg" alt="Frame at 7 seconds with a 3 by 3 grid"><span class="sig-g">global</span><div class="sig-grid"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div></div><p><b>7 s</b></p></div>
@@ -197,6 +198,7 @@
       </div>
       <div class="feat-view" data-feat="flow" hidden>
         <p class="feat-what"><b>How things move.</b> Optical flow between consecutive frames at 10&nbsp;fps, summarised per 0.5&nbsp;s: overall motion, expansion, rotation, and motion in a 4×3 grid. It tells ego turning, stopping and driving apart.</p>
+        <dl class="io"><div><dt>Input</dt><dd>Consecutive frames at 10&nbsp;fps.</dd></div><div><dt>Output</dt><dd>96 motion numbers per 0.5&nbsp;s (no embedding model).</dd></div><div><dt>Compared with</dt><dd>Nothing. The numbers are one more input token for the Transformer.</dd></div></dl>
         <div class="grid-3">
           <div class="grid-item"><img class="media" src="static/images/flow_2s.jpg" alt="Optical flow at 2 seconds"><p><b>2 s</b>: ego turning</p></div>
           <div class="grid-item"><img class="media" src="static/images/flow_7s.jpg" alt="Optical flow at 7 seconds"><p><b>7 s</b>: ego stopped</p></div>
@@ -205,6 +207,7 @@
       </div>
       <div class="feat-view" data-feat="cosmos" hidden>
         <p class="feat-what"><b>What happens over a few seconds.</b> A video encoder reads a 4&nbsp;s window (8 frames) and gives one 768-d embedding, plus its similarity to each atom's text. The window moves by 1&nbsp;s, so short actions such as a lane change or a stop are seen whole.</p>
+        <dl class="io"><div><dt>Input</dt><dd>A 4&nbsp;s window of video (8 frames).</dd></div><div><dt>Output</dt><dd>One 768-d video embedding per window.</dd></div><div><dt>Compared with</dt><dd>The text embedding of each atom's phrase, such as <i>“the camera car is stopped in traffic”</i>. The cosine similarity to every atom is passed on together with the embedding.</dd></div></dl>
         <div class="cos" id="cos"></div>
         <p class="cos-read" id="cos-read">Point at a window.</p>
       </div>
