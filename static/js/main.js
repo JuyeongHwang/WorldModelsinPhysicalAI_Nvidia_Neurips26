@@ -393,7 +393,7 @@
     if (!cos) return;
     var html = "";
     for (var c = 2; c <= 18; c++) {
-      html += '<i data-c="' + c + '" style="left:' + ((c - 2) / 20 * 100) + '%;width:' + (4 / 20 * 100) + '%;top:' + (10 + ((c - 2) % 5) * 27) + 'px"></i>';
+      html += '<i data-c="' + c + '" style="left:' + ((c - 2) / 20 * 100) + '%;width:' + (4 / 20 * 100) + '%;top:' + (7 + ((c - 2) % 5) * 18) + '%"></i>';
     }
     cos.innerHTML = html;
     cos.insertAdjacentHTML("afterend", '<div class="cos-axis"><span>0 s</span><span>5 s</span><span>10 s</span><span>15 s</span><span>20 s</span></div>');
