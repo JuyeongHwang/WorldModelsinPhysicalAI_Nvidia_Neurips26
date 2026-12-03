@@ -191,7 +191,7 @@
       pop.style.left = left + "px"; pop.style.top = top + "px";
     }
 
-    // setting: the visitor can turn the popup off (kept across visits)
+    // setting: the visitor can turn the hover popup off (kept across visits); a click still opens and closes it
     var enabled = true, tog = document.getElementById("pop-toggle");
     try { enabled = localStorage.getItem("clipPopup") !== "off"; } catch (e) {}
     function setEnabled(v) {
@@ -208,7 +208,7 @@
 
     function open(el, pin) {
       clearTimeout(hideT); clearTimeout(showT);
-      if (!enabled) return;
+      if (!enabled && !pin) return; // off: no popup on hover; a click still opens it, and a click closes it
       if (anchor === el && !pop.hidden) { if (pin) setPinned(true); return; }
       close(true);
       anchor = el; st = { t: 0 };
