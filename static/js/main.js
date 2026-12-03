@@ -237,6 +237,11 @@
         html += '<div class="cp-note"><span class="cp-fnote">Frames every 2 s. </span>' +
           ((p || c1) ? "Probabilities are model output for this query and clip; point at a cell to jump there." : "") + '</div>';
         st.p = p; st.vsrc = VDIR + id + ".mp4";
+      } else if (el.dataset.bare) {
+        // scene wall: the clip alone, no text; the frame colour says whether it matches the current query
+        html = '<div class="cp-media"><div class="cp-still cp-wallstill" style="background-position:' + esc(el.dataset.bgpos) + '"></div>' +
+          '<video class="cp-video" muted loop playsinline preload="auto" hidden></video></div>';
+        st.vsrc = VDIR + el.dataset.video + ".mp4";
       } else {
         // data-ok ("1", "0" or "na") overrides the hit / miss class; the scene wall sets it for the current query
         var okv = el.dataset.ok, ok = okv ? okv === "1" : el.classList.contains("hit");
@@ -253,6 +258,7 @@
         if (el.dataset.video) st.vsrc = VDIR + el.dataset.video + ".mp4";
       }
       pop.innerHTML = html;
+      pop.className = "clip-pop" + (el.dataset.bare ? " bare" + (el.dataset.ok === "1" ? " ok" : "") : "");
       pop.hidden = false;
       st.video = null; // set once the mp4 has loaded; until then (or if there is none) the frame strip is shown
       st.frames = pop.querySelector(".cp-frames");
@@ -304,7 +310,7 @@
         });
         barsEl.addEventListener("mouseleave", play);
       }
-      pop.querySelector(".cp-close").addEventListener("click", function () { close(); });
+      var cb = pop.querySelector(".cp-close"); if (cb) cb.addEventListener("click", function () { close(); });
       setPinned(!!pin);
       setTime(st.p ? B[st.p.indexOf(Math.max.apply(null, st.p))][0] : 0);
       place();
@@ -317,13 +323,14 @@
       pop.hidden = true; pop.innerHTML = ""; st = null; pinned = false; pop.classList.remove("pinned");
       if (!keepAnchor) anchor = null;
     }
-    function later() { clearTimeout(hideT); if (!pinned) hideT = setTimeout(function () { close(); }, 220); }
+    function later() { clearTimeout(hideT); if (!pinned) hideT = setTimeout(function () { close(); }, anchor && anchor.dataset.bare ? 60 : 180); }
 
     function bind(el) {
       el.addEventListener("mouseenter", function () {
         clearTimeout(hideT); clearTimeout(showT);
         if (pinned) return;
-        showT = setTimeout(function () { open(el, false); }, 140);
+        if (el.dataset.bare) open(el, false); // the wall answers at once
+        else showT = setTimeout(function () { open(el, false); }, 70);
       });
       el.addEventListener("mouseleave", function () { clearTimeout(showT); later(); });
       el.addEventListener("click", function (e) {

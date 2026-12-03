@@ -21,11 +21,12 @@
 </head>
 <body>
 <div class="theme-toggle" role="group" aria-label="Color theme"><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button></div>
-<div class="container">
-
-  <!-- ================= HEADER ================= -->
-  <header>
-    <h1>Atom2Jev</h1>
+<!-- ================= HERO: title over the scene wall ================= -->
+<section class="wall hero" id="wall" aria-label="Atom2Jev: for each query, the matching clips light up among 96 CASCADE clips">
+  <div class="wall-stage" aria-hidden="true"><div class="wall-plane" id="wall-plane"></div></div>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <header class="hero-inner">
+    <h1>Atom<span>2</span>Jev</h1>
     <p class="subtitle">Causal Scenario Retrieval via Decision-Model Reranking over Probabilistic Temporal Grounding</p>
 
     <p class="authors">
@@ -54,32 +55,37 @@
         Leaderboard
       </a>
     </div>
+
+    <div class="wall-query"><span class="wall-label">Query</span><span class="wall-text" id="wall-text"></span></div>
+    <div class="wall-status" id="wall-status" aria-live="polite"></div>
+    <div class="wall-dots" id="wall-dots" role="group" aria-label="Choose a query"></div>
   </header>
+  <div class="hero-facts" id="hero-facts" aria-label="The task: about 2,000 queries over more than 600 clips, 6 hours on one A100 GPU, up to 100 clips returned per query">
+    <div class="fact"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><b data-to="2000" data-pre="≈">≈2,000</b><span>queries</span></div>
+    <i class="fact-x">×</i>
+    <div class="fact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M3 15h18M8 5v4M16 5v4M8 15v4M16 15v4"/></svg><b data-to="600" data-post="+">600+</b><span>clips</span></div>
+    <i class="fact-sep"></i>
+    <div class="fact fact-clock"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/><path class="hand" d="M12 12l4 2.5"/></svg><b data-to="6" data-post=" h">6 h</b><span>time limit</span></div>
+    <div class="fact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg><b data-to="1" data-post=" × A100">1 × A100</b><span>offline GPU</span></div>
+    <i class="fact-sep"></i>
+    <div class="fact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M3.5 6h1M3.5 12h1M3.5 18h1"/></svg><b data-to="100" data-pre="top ">top 100</b><span>clips per query</span></div>
+  </div>
+</section>
+
+<div class="container">
+
 
   <!-- ================= TEASER ================= -->
   <h2>Overview</h2>
-  <div class="task">
-    <div class="task-item"><small>Task</small><b>Query → ranked clips</b><span>For each natural-language query, return up to 100 driving clips, best first.</span></div>
-    <div class="task-item"><small>Search scale</small><b>≈2,000 queries × 600+ clips</b><span>About 1.2 million (query, clip) pairs on the private test set.</span></div>
-    <div class="task-item"><small>Limit</small><b>6 hours on one A100</b><span>One offline Docker run on the organizers' hardware (80 GB GPU), from raw video to rankings.</span></div>
+  <div class="funnel" id="funnel" role="figure" aria-label="Why two stages: 1.2 million query-clip pairs are cut to 200,000 by Stage 1, and Stage 2 ranks the top 100 per query">
+    <div class="fn-step"><b>1.2M</b><span>query × clip pairs</span></div>
+    <div class="fn-arrow"><i>Stage 1</i><small>cheap, every clip</small></div>
+    <div class="fn-step"><b>200K</b><span>100 candidates per query</span></div>
+    <div class="fn-arrow"><i>Stage 2</i><small>decision model</small></div>
+    <div class="fn-step"><b>Top 100</b><span>final ranking</span></div>
+    <div class="fn-bar"><u></u></div>
   </div>
-  <div class="wall" id="wall" role="figure" aria-label="Scene wall: for each query, the clips that match it light up">
-    <div class="wall-stage"><div class="wall-plane" id="wall-plane"></div></div>
-    <div class="wall-hud">
-      <div class="wall-query"><span class="wall-label">Query</span><span class="wall-text" id="wall-text"></span></div>
-      <div class="wall-status" id="wall-status" aria-live="polite"></div>
-    </div>
-    <div class="wall-dots" id="wall-dots" role="group" aria-label="Choose a query"></div>
-  </div>
-  <p class="caption">
-    <b>The task.</b> Each query is checked against every clip; the outlined clips are its ground-truth matches among these
-    96 CASCADE clips. Move the pointer to tilt the wall, hover a clip to enlarge and play it, or pick a query below the wall.
-  </p>
-  <p class="task-why">
-    <b>Why two stages.</b> Reading every one of the 1.2 million pairs with the decision model does not fit in 6 hours.
-    Stage 1 scores each clip once and keeps 100 candidates per query, about 200,000 pairs, one sixth of the total.
-    Stage 2 spends the remaining time on those.
-  </p>
+  <p class="fn-line">All 1.2M pairs do not fit in 6 hours. <b>Stage 1 keeps one sixth; Stage 2 decides.</b></p>
   <div class="teaser" role="figure" aria-label="Two-stage retrieval overview with real CASCADE scenes">
     <div class="stage">
       <div class="stage-head">(a) Stage 1 · Probabilistic temporal grounding <span>· every clip, cheap: narrows the search to 100</span></div>
