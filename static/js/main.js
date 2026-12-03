@@ -104,7 +104,9 @@
   /* ---------------- clip popup: enlarged clip + Stage 2 probabilities ---------------- */
   (function () {
     var S2 = window.S2_DATA || { p: {}, bounds: [] };
-    var VIDEOS = window.CLIP_VIDEOS || {};
+    var S1 = window.S1_DATA || [];
+    var VDIR = "static/videos/"; // <clip id>.mp4; a clip without a file is shown from its frame strip
+    var DT1 = 0.5; // Stage 1 step in seconds
     var B = S2.bounds;
     var STEP = 2; // seconds between frames of a strip
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -137,10 +139,20 @@
     function mark(t, cell) { // cell: mark this cell instead of the one containing t
       if (!st) return;
       if (st.clock) st.clock.textContent = "t = " + (Math.round(t * 10) / 10) + " s";
-      if (!st.bars) return;
+      if (!st.bars) { mark1(t); return; }
       var i = cell === undefined ? cellOf(t) : cell;
       st.bars.forEach(function (b, k) { b.classList.toggle("now", k === i); });
       st.read.innerHTML = "cell " + cellLabel(i) + " · p = <b>" + st.p[i].toFixed(2) + "</b>";
+      mark1(t);
+    }
+    function mark1(t, col) { // Stage 1 rows: mark the 0.5 s step at time t
+      if (!st || !st.rows1) return;
+      var j = col === undefined ? Math.round(t / DT1) : col;
+      st.rows1.forEach(function (cells) {
+        var k = Math.min(cells.length - 1, j);
+        if (cells.now !== undefined && cells[cells.now]) cells[cells.now].classList.remove("now");
+        cells[k].classList.add("now"); cells.now = k;
+      });
     }
     function play() {
       stop();
@@ -181,10 +193,10 @@
       if (el.dataset.clip) {
         var row = QUAL[+el.dataset.row], id = el.dataset.clip, hit = el.classList.contains("hit");
         var p = (S2.p[el.dataset.row] || {})[id];
-        var media = VIDEOS[id]
-          ? '<video class="cp-video" src="' + esc(VIDEOS[id]) + '" muted loop playsinline preload="metadata"></video>'
-          : '<div class="cp-frames" style="background-image:url(static/images/results/' + id + '.jpg)"></div>';
-        html = '<div class="cp-head"><span class="cp-rank">Stage 1 rank ' + el.dataset.rank + '</span>' +
+        var s1 = S1[+el.dataset.row], c1 = s1 && s1.clips[id];
+        var media = '<div class="cp-frames" style="background-image:url(static/images/results/' + id + '.jpg)"></div>' +
+          '<video class="cp-video" muted loop playsinline preload="auto" hidden></video>';
+        html = '<div class="cp-head"><span class="cp-rank">Clip ' + el.dataset.rank + '</span>' +
           '<span class="cp-gt ' + (hit ? "hit" : "miss") + '">' + (hit ? "✓ matches the ground truth" : "✗ not a ground-truth match") + '</span>' +
           '<button type="button" class="cp-close" aria-label="Close">×</button></div>' +
           '<div class="cp-q">“' + esc(row.q) + '”</div>' +
@@ -199,9 +211,25 @@
             '<div class="cp-axis"><span>0 s</span><span>5 s</span><span>10 s</span><span>15 s</span><span>20 s</span></div>' +
             '<div class="cp-read"></div></div>';
         }
-        html += '<div class="cp-note">' + (VIDEOS[id] ? "" : "Frames every 2 s. ") +
-          (p ? "Probabilities are the model's output for this query and clip; point at a cell to jump there." : "") + '</div>';
-        st.p = p;
+        if (c1) {
+          var heat = function (name, series, res) {
+            return '<div class="cp-an' + (res ? " res" : "") + '" title="' + esc(name) + '">' + esc(name) + '</div>' +
+              '<div class="cp-row' + (res ? " res" : "") + '" data-name="' + esc(name) + '">' + series.map(function (v, j) {
+                return '<i data-j="' + j + '" data-v="' + v.toFixed(2) + '" style="background:rgba(var(--data-rgb),' + (0.06 + 0.94 * v).toFixed(3) + ')"></i>';
+              }).join("") + '</div><div class="cp-mx">' + Math.max.apply(null, series).toFixed(2) + '</div>';
+          };
+          html += '<div class="cp-chart"><div class="cp-title"><span>Stage 1 · atom probability every 0.5 s</span>' +
+            '<span>s<sub>1</sub> = <b>' + c1.s1.toFixed(2) + '</b></span></div>' +
+            '<div class="cp-dsl">' + esc(s1.dsl) + '</div><div class="cp-s1">' +
+            s1.atoms.map(function (a, k) { return heat(a, c1.P[k], false); }).join("") +
+            (c1.X ? heat("formula X(t)", c1.X, true) : "") + '</div><div class="cp-read1"></div></div>';
+        } else if (S1.length) {
+          html += '<div class="cp-chart"><div class="cp-title"><span>Stage 1</span></div>' +
+            '<div class="cp-none">The rule parser does not cover this query, so there is no formula or atom probability to show for it.</div></div>';
+        }
+        html += '<div class="cp-note"><span class="cp-fnote">Frames every 2 s. </span>' +
+          ((p || c1) ? "Probabilities are model output for this query and clip; point at a cell to jump there." : "") + '</div>';
+        st.p = p; st.vsrc = VDIR + id + ".mp4";
       } else {
         html = '<div class="cp-head"><span class="cp-rank">' + esc(el.dataset.label) + '</span>' +
           '<button type="button" class="cp-close" aria-label="Close">×</button></div>' +
@@ -210,12 +238,41 @@
       }
       pop.innerHTML = html;
       pop.hidden = false;
-      st.video = pop.querySelector(".cp-video");
+      st.video = null; // set once the mp4 has loaded; until then (or if there is none) the frame strip is shown
       st.frames = pop.querySelector(".cp-frames");
-      st.clock = (st.video || st.frames) ? pop.querySelector(".cp-clock") : null;
+      st.clock = st.frames ? pop.querySelector(".cp-clock") : null;
       st.read = pop.querySelector(".cp-read");
       st.bars = st.p ? [].slice.call(pop.querySelectorAll(".cp-bars i")) : null;
-      if (st.video) st.video.addEventListener("timeupdate", function () { if (st && st.video === this) { st.t = this.currentTime; mark(st.t); } });
+      var vid = pop.querySelector(".cp-video"), mine = st;
+      if (vid) {
+        vid.addEventListener("loadeddata", function () {
+          if (st !== mine) return;
+          var playing = !!playT;
+          stop();
+          st.video = vid; vid.hidden = false; st.frames.style.display = "none";
+          var fn = pop.querySelector(".cp-fnote"); if (fn) fn.remove();
+          vid.currentTime = st.t;
+          if (playing) play();
+        });
+        vid.addEventListener("timeupdate", function () { if (st === mine && st.video === vid && !vid.paused) { st.t = vid.currentTime; mark(st.t); } });
+        vid.src = st.vsrc;
+      }
+      var rows1 = [].slice.call(pop.querySelectorAll(".cp-row"));
+      if (rows1.length) {
+        var read1 = pop.querySelector(".cp-read1");
+        st.rows1 = rows1.map(function (r) { return [].slice.call(r.children); });
+        rows1.forEach(function (r) {
+          r.addEventListener("mouseover", function (e) {
+            var c = e.target; if (c.tagName !== "I") return;
+            var j = +c.dataset.j;
+            stop();
+            setTime(st.video ? j * DT1 : Math.min((NF - 1) * STEP, Math.round(j * DT1 / STEP) * STEP));
+            mark1(st.t, j);
+            read1.innerHTML = esc(r.dataset.name) + " · t = " + (j * DT1).toFixed(1) + " s · <b>" + c.dataset.v + "</b>";
+          });
+        });
+        pop.querySelector(".cp-s1").addEventListener("mouseleave", function () { read1.innerHTML = ""; play(); });
+      }
       if (st.bars) {
         var barsEl = pop.querySelector(".cp-bars");
         st.bars.forEach(function (b) {
