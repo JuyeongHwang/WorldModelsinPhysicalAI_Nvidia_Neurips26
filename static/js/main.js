@@ -420,6 +420,9 @@
       '<div class="dec-axis"><span>0 s</span><span>5 s</span><span>10 s</span><span>15 s</span><span>20 s</span></div>' +
       '<div class="dec-score">s<sub>2</sub> = max<sub>i</sub> p<sub>i</sub> = <b>' + p[best].toFixed(2) + '</b> (cell ' + best + '–' + (best + 1) + ' s)</div></div>';
     [].forEach.call(el.querySelectorAll(".dec-cells i"), function (c) { bindTip(c, c.dataset.tip); });
+    var dvid = el.querySelector("video");
+    dvid.dataset.img = "static/images/clips/A.jpg"; dvid.dataset.video = SCENE_CLIP.A; dvid.dataset.label = "Example clip"; dvid.dataset.ok = "na";
+    dvid.tabIndex = 0; if (window.clipPopup) window.clipPopup.bind(dvid);
   })();
 
   /* ---------------- formula demo ---------------- */
@@ -517,6 +520,8 @@
     var dv = document.getElementById("demo-img"), vsrc = "static/videos/" + SCENE_CLIP[c.img] + ".mp4";
     if (dv.getAttribute("src") !== vsrc) { dv.poster = IMG + c.img + ".jpg"; dv.src = vsrc; }
     dv.setAttribute("aria-label", c.label);
+    dv.dataset.img = IMG + c.img + ".jpg"; dv.dataset.video = SCENE_CLIP[c.img]; dv.dataset.label = c.label; dv.dataset.ok = "na";
+    if (!dv.dataset.bound && window.clipPopup) { dv.dataset.bound = "1"; dv.tabIndex = 0; window.clipPopup.bind(dv); }
     document.getElementById("demo-clip-desc").textContent = c.desc;
     document.getElementById("demo-formula").innerHTML = q.formula;
 

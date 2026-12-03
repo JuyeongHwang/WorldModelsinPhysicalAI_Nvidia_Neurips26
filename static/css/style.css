@@ -626,3 +626,4 @@ footer { margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--hairli
   .sig-grid i { font-size: 8px; padding: 1px 2px; } .sig-g { font-size: 8px; padding: 1px 4px; }
   .cos { height: 110px; } .cos i { height: 15px; }
 }
+.dec-demo video, .demo-clip video { cursor: zoom-in; }
