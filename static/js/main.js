@@ -191,8 +191,24 @@
       pop.style.left = left + "px"; pop.style.top = top + "px";
     }
 
+    // setting: the visitor can turn the popup off (kept across visits)
+    var enabled = true, tog = document.getElementById("pop-toggle");
+    try { enabled = localStorage.getItem("clipPopup") !== "off"; } catch (e) {}
+    function setEnabled(v) {
+      enabled = v;
+      document.documentElement.classList.toggle("no-pop", !v);
+      if (tog) { tog.setAttribute("aria-pressed", v); tog.querySelector("b").textContent = v ? "on" : "off"; }
+      if (!v && !pop.hidden) close();
+    }
+    if (tog) tog.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setEnabled(!enabled);
+      try { localStorage.setItem("clipPopup", enabled ? "on" : "off"); } catch (er) {}
+    });
+
     function open(el, pin) {
       clearTimeout(hideT); clearTimeout(showT);
+      if (!enabled) return;
       if (anchor === el && !pop.hidden) { if (pin) setPinned(true); return; }
       close(true);
       anchor = el; st = { t: 0 };
@@ -240,8 +256,7 @@
       } else if (el.dataset.bare) {
         // scene wall: the clip alone, no text; the frame colour says whether it matches the current query
         html = '<div class="cp-media"><div class="cp-still cp-wallstill" style="background-position:' + esc(el.dataset.bgpos) + '"></div>' +
-          '<video class="cp-video" muted loop playsinline preload="auto" hidden></video>' +
-          '<button type="button" class="cp-close" aria-label="Close">×</button></div>';
+          '<video class="cp-video" muted loop playsinline preload="auto" hidden></video></div>';
         st.vsrc = VDIR + el.dataset.video + ".mp4";
       } else {
         // data-ok ("1", "0" or "na") overrides the hit / miss class; the scene wall sets it for the current query
@@ -350,6 +365,7 @@
     window.addEventListener("scroll", function () { if (!pop.hidden && !pinned) close(); }, { passive: true });
     window.addEventListener("resize", function () { if (!pop.hidden) place(); });
 
+    setEnabled(enabled);
     window.clipPopup = { bind: bind }; // for other scripts (the scene wall)
     [].forEach.call(document.querySelectorAll(".qclip"), bind);
     [].forEach.call(document.querySelectorAll(".rk"), function (el) {

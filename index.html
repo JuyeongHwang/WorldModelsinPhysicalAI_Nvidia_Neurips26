@@ -20,7 +20,10 @@
   <link rel="stylesheet" href="static/css/style.css">
 </head>
 <body>
+<div class="top-controls">
+<button type="button" class="pop-toggle" id="pop-toggle" aria-pressed="true" title="Show the enlarged clip when pointing at a scene">Clip preview <b>on</b></button>
 <div class="theme-toggle" role="group" aria-label="Color theme"><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button></div>
+</div>
 <!-- ================= HERO: title over the scene wall ================= -->
 <section class="wall hero" id="wall" aria-label="Atom2Jev: for each query, the matching clips light up among 96 CASCADE clips">
   <div class="wall-stage" aria-hidden="true"><div class="wall-plane" id="wall-plane"></div></div>
@@ -83,7 +86,7 @@
     <div class="fn-step"><b>Top 100</b><span>final ranking</span></div>
     <div class="fn-bar"><u></u></div>
   </div>
-  <p class="fn-line">All 1.2M pairs do not fit in 6 hours. <b>Stage 1 keeps one sixth; Stage 2 decides.</b></p>
+  <p class="fn-line">The decision model cannot read all 1.2M pairs in 6 hours. <b>Stage 1 cuts each query's 600+ clips to 100; Stage 2 ranks those 100.</b></p>
   <div class="teaser" role="figure" aria-label="Two-stage retrieval overview with real CASCADE scenes">
     <div class="stage">
       <div class="stage-head">(a) Stage 1 · Probabilistic temporal grounding <span>· every clip, cheap: narrows the search to 100</span></div>
