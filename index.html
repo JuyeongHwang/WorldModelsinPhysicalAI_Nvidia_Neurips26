@@ -20,12 +20,16 @@
   <link rel="stylesheet" href="static/css/style.css">
 </head>
 <body>
+<div class="top-controls">
+<button type="button" class="pop-toggle" id="pop-toggle" aria-pressed="true" title="On: pointing at a scene opens the enlarged clip. Off: only a click opens and closes it.">Clip preview <b>on</b></button>
 <div class="theme-toggle" role="group" aria-label="Color theme"><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button></div>
-<div class="container">
-
-  <!-- ================= HEADER ================= -->
-  <header>
-    <h1>Atom2Jev</h1>
+</div>
+<!-- ================= HERO: title over the scene wall ================= -->
+<section class="wall hero" id="wall" aria-label="Atom2Jev: for each query, the matching clips light up among 96 CASCADE clips">
+  <div class="wall-stage" aria-hidden="true"><div class="wall-plane" id="wall-plane"></div></div>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <header class="hero-inner">
+    <h1>Atom<span>2</span>Jev</h1>
     <p class="subtitle">Causal Scenario Retrieval via Decision-Model Reranking over Probabilistic Temporal Grounding</p>
 
     <p class="authors">
@@ -55,18 +59,36 @@
       </a>
     </div>
 
-    <div class="stats">
-      <div class="stat"><b>1st / 14</b><span>teams on the test leaderboard</span></div>
-      <div class="stat"><b>0.445</b><span>R-Precision (2nd place: 0.434)</span></div>
-      <div class="stat"><b>0.335</b><span>Hard-query R-Precision (2nd place: 0.309)</span></div>
-    </div>
+    <div class="wall-query"><span class="wall-label">Query</span><span class="wall-text" id="wall-text"></span></div>
+    <div class="wall-status" id="wall-status" aria-live="polite"></div>
+    <div class="wall-dots" id="wall-dots" role="group" aria-label="Choose a query"></div>
   </header>
+  <div class="hero-facts" id="hero-facts" aria-label="The task: about 2,000 queries over more than 600 clips, 6 hours on one A100 GPU">
+    <div class="fact"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><b data-to="2000" data-pre="≈">≈2,000</b><span>queries</span></div>
+    <i class="fact-x">×</i>
+    <div class="fact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M3 15h18M8 5v4M16 5v4M8 15v4M16 15v4"/></svg><b data-to="600" data-post="+">600+</b><span>clips</span></div>
+    <i class="fact-sep"></i>
+    <div class="fact fact-clock"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5"/><path class="hand" d="M12 12l4 2.5"/></svg><b data-to="6" data-post=" h">6 h</b><span>time limit</span></div>
+    <div class="fact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg><b data-to="1" data-post=" × A100">1 × A100</b><span>offline GPU</span></div>
+  </div>
+</section>
+
+<div class="container">
+
 
   <!-- ================= TEASER ================= -->
   <h2>Overview</h2>
+  <div class="funnel" id="funnel" role="figure" aria-label="Why two stages: 1.2 million query-clip pairs are cut to 200,000 by Stage 1, and Stage 2 ranks the top 100 per query">
+    <div class="fn-step"><b>1.2M</b><span>query × clip pairs</span></div>
+    <div class="fn-arrow"><i class="st s1">Stage 1</i><small>cheap, every clip</small></div>
+    <div class="fn-step"><b>200K</b><span>100 candidates per query</span></div>
+    <div class="fn-arrow"><i class="st s2">Stage 2</i><small>decision model</small></div>
+    <div class="fn-step"><b>Top 100</b><span>final ranking</span></div>
+  </div>
+  <p class="fn-line"><b>Atom-based filtering</b> first, then <b>causal verification by a decision model</b>.</p>
   <div class="teaser" role="figure" aria-label="Two-stage retrieval overview with real CASCADE scenes">
     <div class="stage">
-      <div class="stage-head">(a) Stage 1 · Probabilistic temporal grounding <span>· every clip, cheap: narrows the search to 100</span></div>
+      <div class="stage-head"><i class="st s1">Stage 1</i> Probabilistic temporal grounding <span>· every clip, cheap: narrows the search to 100</span></div>
       <div class="flow-row">
         <span class="chip query">“The ego vehicle stops because an adult pedestrian jaywalks.”</span>
         <span class="arrow">→</span>
@@ -75,13 +97,12 @@
       <div class="ranks" id="stage1-ranks"></div>
     </div>
     <div class="stage">
-      <div class="stage-head">(b) Stage 2 · Decision-model reranking <span class="tag-main">main</span> <span>· VideoJev-4B reads query and video together and decides</span></div>
+      <div class="stage-head"><i class="st s2">Stage 2</i> Decision-model reranking <span>· VideoJev-4B reads query and video together and decides</span></div>
       <div class="ranks five" id="stage2-ranks"></div>
     </div>
   </div>
   <p class="caption">
-    <b>Atoms first, then Jev.</b> Stage 1 grounds atoms in time to cut thousands of clips down to 100 cheaply.
-    Stage 2, the VideoJev-4B decision model, makes the final call on those 100. Real CASCADE frames; scores are illustrative.
+    Real CASCADE frames; scores are illustrative.
   </p>
 
   <!-- ================= ABSTRACT ================= -->
@@ -106,8 +127,7 @@
     <h2>Retrieval Examples</h2>
     <div class="qual" id="qual"></div>
     <p class="caption">
-      <b>Real retrievals on 300 held-out validation clips.</b> Top-5 clips from Stage 1 for each query, checked against the
-      CASCADE ground truth. Each thumbnail plays the clip at 2-second steps. The last row is a failure case.
+      <b>Real retrievals on 300 held-out validation clips,</b> checked against the CASCADE ground truth. Point at a clip to play it and see the model's probabilities. The last row is a failure case.
     </p>
   </section>
 
@@ -133,29 +153,10 @@
   <!-- ================= METHOD ================= -->
   <section id="method">
     <h2>Method</h2>
-    <p class="lead-line"><b>Atom2Jev = Atoms → VideoJev.</b> Stage 1 makes the search affordable. Stage 2 makes the decision.</p>
+    <p class="lead-line"><b>Atom2Jev = Atoms → VideoJev.</b></p>
 
-    <div class="stage-block main">
-      <div class="stage-title"><span class="tag-main">main</span> Stage 2 · Decision-model reranking</div>
-      <p>
-        VideoJev-4B reads the full query and the first 20&nbsp;s of the clip together. Its decision head outputs, for every
-        1&nbsp;s cell, the probability that the query holds there. No text is generated. The clip score is
-        \(s_2=\max_i p_i\), and the top 100 are reordered by \(s_2\) alone.
-      </p>
-      <div class="dec-demo" id="dec-demo"></div>
-      <p class="caption"><b>Decision head over time.</b> One probability per 1&nbsp;s cell; the clip is as good as its best moment. Values are illustrative.</p>
-      <ul class="list" style="margin-top:14px">
-        <li>Fine-tuned on 281,602 (query, clip) pairs with per-cell BCE plus a soft temporal-IoU loss.</li>
-        <li>Handles phrasing and concepts the fixed atom vocabulary cannot express.</li>
-      </ul>
-    </div>
-
-    <h3>Stage 2 brings the largest gain</h3>
-    <div class="hbar" id="design-chart"></div>
-    <p class="caption"><b>R-Precision on 300 held-out clips.</b> Stage 1 adds +0.092 over zero-shot VLM annotations; Stage 2 adds +0.131 on top. Dashed: formula matching on ground-truth annotations.</p>
-
-    <div class="stage-block">
-      <div class="stage-title">Stage 1 · Probabilistic temporal grounding <span class="muted-tag">for efficiency</span></div>
+    <div class="stage-block s1">
+      <div class="stage-title"><i class="st s1">Stage 1</i> Probabilistic temporal grounding</div>
       <p>
         Cross-encoding every (query, clip) pair is too slow for 6 hours. Stage 1 computes atom probabilities once per clip,
         independent of the query, then combines them with parameter-free temporal operators to rank every clip in seconds.
@@ -177,15 +178,36 @@
 
 
       <h4>Atom probabilities every 0.5&nbsp;s</h4>
-    <div class="grid-3">
-      <div class="feat"><b>SigLIP2 · 10 tokens</b><p>Global + 3×3 regional tokens at 2&nbsp;fps.</p></div>
-      <div class="feat"><b>Optical flow · 1 token</b><p>96-d motion statistics every 0.5&nbsp;s.</p></div>
-      <div class="feat"><b>Cosmos-Embed1 · 1 token</b><p>4&nbsp;s windows for short actions.</p></div>
+    <div class="grid-3 feat-tabs" id="feat-tabs" role="tablist" aria-label="Input features">
+      <button type="button" class="feat" role="tab" data-feat="siglip" aria-selected="true"><b>SigLIP2 · 10 tokens</b><p>Global + 3×3 regional tokens at 2&nbsp;fps.</p></button>
+      <button type="button" class="feat" role="tab" data-feat="flow" aria-selected="false"><b>Optical flow · 1 token</b><p>96-d motion statistics every 0.5&nbsp;s.</p></button>
+      <button type="button" class="feat" role="tab" data-feat="cosmos" aria-selected="false"><b>Cosmos-Embed1 · 1 token</b><p>4&nbsp;s windows for short actions.</p></button>
     </div>
-    <div class="grid-3" style="margin-top:20px">
-      <div class="grid-item"><img class="media" src="static/images/flow_2s.jpg" alt="Optical flow at 2 seconds"><p><b>2 s</b>: ego turning</p></div>
-      <div class="grid-item"><img class="media" src="static/images/flow_7s.jpg" alt="Optical flow at 7 seconds"><p><b>7 s</b>: ego stopped</p></div>
-      <div class="grid-item"><img class="media" src="static/images/flow_16s.jpg" alt="Optical flow at 16 seconds"><p><b>16 s</b>: ego driving on</p></div>
+    <div class="feat-panel" id="feat-panel">
+      <div class="feat-view" data-feat="siglip">
+        <p class="feat-what"><b>What is in the frame, and where.</b></p>
+        <dl class="io"><div><dt>Input</dt><dd>One frame every 0.5&nbsp;s (image only).</dd></div><div><dt>Output</dt><dd>10 image embeddings per frame: the whole image and 9 regions.</dd></div></dl>
+        <div class="grid-3">
+          <div class="grid-item"><div class="sig"><img class="media" src="static/images/frame_2s.jpg" alt="Frame at 2 seconds with a 3 by 3 grid"><span class="sig-g">global</span><div class="sig-grid"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div></div><p><b>2 s</b></p></div>
+          <div class="grid-item"><div class="sig"><img class="media" src="static/images/frame_7s.jpg" alt="Frame at 7 seconds with a 3 by 3 grid"><span class="sig-g">global</span><div class="sig-grid"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div></div><p><b>7 s</b></p></div>
+          <div class="grid-item"><div class="sig"><img class="media" src="static/images/frame_16s.jpg" alt="Frame at 16 seconds with a 3 by 3 grid"><span class="sig-g">global</span><div class="sig-grid"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div></div><p><b>16 s</b></p></div>
+        </div>
+      </div>
+      <div class="feat-view" data-feat="flow" hidden>
+        <p class="feat-what"><b>How things move:</b> ego turning, stopping, driving.</p>
+        <dl class="io"><div><dt>Input</dt><dd>Consecutive frames at 10&nbsp;fps.</dd></div><div><dt>Output</dt><dd>96 motion statistics per 0.5&nbsp;s.</dd></div></dl>
+        <div class="grid-3">
+          <div class="grid-item"><img class="media" src="static/images/flow_2s.jpg" alt="Optical flow at 2 seconds"><p><b>2 s</b>: ego turning</p></div>
+          <div class="grid-item"><img class="media" src="static/images/flow_7s.jpg" alt="Optical flow at 7 seconds"><p><b>7 s</b>: ego stopped</p></div>
+          <div class="grid-item"><img class="media" src="static/images/flow_16s.jpg" alt="Optical flow at 16 seconds"><p><b>16 s</b>: ego driving on</p></div>
+        </div>
+      </div>
+      <div class="feat-view" data-feat="cosmos" hidden>
+        <p class="feat-what"><b>What happens over a few seconds,</b> so short actions are seen whole.</p>
+        <dl class="io"><div><dt>Input</dt><dd>A 4&nbsp;s window of video (8 frames).</dd></div><div><dt>Output</dt><dd>One 768-d video embedding per window.</dd></div><div><dt>Compared with</dt><dd>The text of each atom, such as <i>“the camera car is stopped in traffic”</i> (cosine similarity).</dd></div></dl>
+        <div class="cos" id="cos"></div>
+        <p class="cos-read" id="cos-read">Point at a window.</p>
+      </div>
     </div>
     <p style="margin-top:18px">
       A 4-layer Transformer scores every atom at every 0.5&nbsp;s step (6-seed ensemble). A VLM teacher labels 10,000 extra
@@ -199,7 +221,7 @@
       <div class="seg" id="clip-seg" role="group" aria-label="Clip"></div>
       <div class="demo-grid">
         <div class="demo-clip">
-          <img id="demo-img" src="static/images/clips/A.jpg" alt="">
+          <video id="demo-img" muted loop autoplay playsinline preload="metadata"></video>
           <p id="demo-clip-desc"></p>
         </div>
         <div>
@@ -213,6 +235,25 @@
 
     </div>
 
+    <div class="stage-block s2">
+      <div class="stage-title"><i class="st s2">Stage 2</i> Decision-model reranking</div>
+      <p>
+        VideoJev-4B reads the full query and the first 20&nbsp;s of the clip together. Its decision head outputs, for every
+        1&nbsp;s cell, the probability that the query holds there. No text is generated. The clip score is
+        \(s_2=\max_i p_i\), and the top 100 are reordered by \(s_2\) alone.
+      </p>
+      <div class="dec-demo" id="dec-demo"></div>
+      <p class="caption"><b>Decision head over time.</b> Values are illustrative.</p>
+      <ul class="list" style="margin-top:14px">
+        <li>Fine-tuned on 280K (query, clip) pairs.</li>
+        <li>Handles phrasing and concepts the fixed atom vocabulary cannot express.</li>
+      </ul>
+    </div>
+
+    <h3>Stage 2 brings the largest gain</h3>
+    <div class="hbar" id="design-chart"></div>
+    <p class="caption"><b>R-Precision on 300 held-out clips.</b> Stage 1 adds +0.092 over zero-shot VLM annotations; Stage 2 adds +0.131 on top. Dashed: formula matching on ground-truth annotations.</p>
+
     <h3>Fits in 6 hours on one A100</h3>
     <div class="budget" aria-label="Time budget: Stage 1 about 2.5 hours, Stage 2 the rest, 40 minute safety margin">
       <div class="b1" style="flex:150">Stage 1 · ≈2.5 h</div>
@@ -225,11 +266,8 @@
   <!-- ================= CODE ================= -->
   <section id="code">
     <h2>Code</h2>
-    <p>Code: <a class="inline-link" href="https://github.com/JuyeongHwang/-Neurips2026-Workshop-Atom2Jev_Code" target="_blank" rel="noopener">github.com/JuyeongHwang/-Neurips2026-Workshop-Atom2Jev_Code</a> (Apache-2.0). Exactly the files in the submitted Docker image, with comments. Entry point: <code>submission/run_two_stage.py</code>.</p>
-<pre>code/
-├── submission/           # run_two_stage.py, predict.py (Stage 1), rerank_sentences.py (Stage 2), Dockerfile
-├── src/scene_retrieval/  # nl2dsl.py (parser), learned/ (atom scorer, features, operators, training)
-└── vendor/VideoJev/      # VideoJev runtime shim (Apache-2.0)</pre>
+    <p>Code: <a class="inline-link" href="https://github.com/JuyeongHwang/-Neurips2026-Workshop-Atom2Jev_Code" target="_blank" rel="noopener">github.com/JuyeongHwang/-Neurips2026-Workshop-Atom2Jev_Code</a> (Apache-2.0).</p>
+
   </section>
 
   <!-- ================= BIBTEX ================= -->
@@ -254,6 +292,9 @@
 </div>
 
 <div class="tooltip" id="tooltip" role="tooltip"></div>
+<script src="static/js/clip_data.js"></script>
 <script src="static/js/main.js"></script>
+<script src="static/js/wall_data.js"></script>
+<script src="static/js/wall.js"></script>
 </body>
 </html>
