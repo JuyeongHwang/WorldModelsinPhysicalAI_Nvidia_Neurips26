@@ -224,7 +224,7 @@ ul.list li { margin-bottom: 8px; }
 }
 .seg button[aria-pressed="true"] { background: var(--pill); color: #111; border-color: var(--pill); }
 .demo-grid { display: grid; grid-template-columns: 190px 1fr; gap: 20px; align-items: start; }
-.demo-clip img { border-radius: 6px; }
+.demo-clip img, .demo-clip video { border-radius: 6px; display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #000; }
 .demo-clip p { font-size: 13.5px; color: var(--caption); margin: 8px 0 0; }
 .demo-formula { font-family: var(--mono); font-size: 13.5px; margin-bottom: 12px; overflow-wrap: anywhere; }
 .tl { display: grid; grid-template-columns: 140px 1fr 44px; gap: 5px 10px; align-items: center; font-size: 13px; }
@@ -375,7 +375,7 @@ footer { margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--hairli
 .stage-title { font-size: 1.25em; font-weight: 700; color: var(--title); margin-bottom: 10px; }
 .stage-block h4 { margin-top: 26px; }
 .dec-demo { display: grid; grid-template-columns: 180px 1fr; gap: 18px; align-items: center; margin-top: 6px; }
-.dec-demo img { border-radius: 6px; }
+.dec-demo img, .dec-demo video { border-radius: 6px; display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #000; }
 .dec-q { font-style: italic; font-size: 0.92em; margin-bottom: 8px; }
 .dec-cells { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; height: 30px; }
 .dec-cells i { border-radius: 2px; display: block; }

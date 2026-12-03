@@ -414,7 +414,7 @@
     var cells = p.map(function (v, i) {
       return '<i class="' + (i === best ? "best" : "") + '" style="background:rgba(var(--data-rgb),' + (0.08 + 0.92 * v).toFixed(3) + ')" data-tip="' + i + "–" + (i + 1) + " s · p = " + v.toFixed(2) + '"></i>';
     }).join("");
-    el.innerHTML = '<img src="static/images/clips/A.jpg" alt="Example clip">' +
+    el.innerHTML = '<video muted loop autoplay playsinline preload="metadata" poster="static/images/clips/A.jpg" src="static/videos/' + SCENE_CLIP.A + '.mp4" aria-label="Example clip"></video>' +
       '<div><div class="dec-q">“The ego vehicle stops because an adult pedestrian jaywalks.”</div>' +
       '<div class="dec-cells">' + cells + '</div>' +
       '<div class="dec-axis"><span>0 s</span><span>5 s</span><span>10 s</span><span>15 s</span><span>20 s</span></div>' +
@@ -442,9 +442,9 @@
       atoms: { stop: bump(6, 14, 0.92, 0.05), walk: bump(2, 8.5, 0.9, 0.06), jay: bump(2.5, 8, 0.85, 0.04) }
     },
     c2: {
-      img: "D", label: "Clip 2: ego stops first, pedestrian later",
-      desc: "The ego vehicle stops at a stop sign from about 2 s to 8 s and drives off. A pedestrian walks on the crosswalk from about 11 s.",
-      atoms: { stop: bump(2, 8, 0.9, 0.05), walk: bump(11, 17, 0.88, 0.06), jay: bump(11, 13, 0.08, 0.03) }
+      img: "I", label: "Clip 2: ego stops first, pedestrian later",
+      desc: "The ego vehicle is stopped until about 7 s and drives off. A pedestrian jaywalks from about 12 s.",
+      atoms: { stop: bump(-2, 6.7, 0.9, 0.05), walk: bump(11.6, 18.5, 0.88, 0.06), jay: bump(11.6, 18.5, 0.85, 0.04) }
     }
   };
   var atomName = { stop: "ego stops", walk: "pedestrian walks", jay: "pedestrian jaywalks" };
@@ -514,8 +514,9 @@
     [].forEach.call(qSeg.children, function (b) { b.setAttribute("aria-pressed", b.dataset.k === state.q); });
     [].forEach.call(cSeg.children, function (b) { b.setAttribute("aria-pressed", b.dataset.k === state.c); });
     var q = queries[state.q], c = clips[state.c];
-    document.getElementById("demo-img").src = IMG + c.img + ".jpg";
-    document.getElementById("demo-img").alt = c.label;
+    var dv = document.getElementById("demo-img"), vsrc = "static/videos/" + SCENE_CLIP[c.img] + ".mp4";
+    if (dv.getAttribute("src") !== vsrc) { dv.poster = IMG + c.img + ".jpg"; dv.src = vsrc; }
+    dv.setAttribute("aria-label", c.label);
     document.getElementById("demo-clip-desc").textContent = c.desc;
     document.getElementById("demo-formula").innerHTML = q.formula;
 
