@@ -540,9 +540,14 @@ footer { margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--hairli
   .wall.found .wall-card.on { transform: scale(1.12); }
   .hero-shade { background: linear-gradient(to bottom, rgba(7,9,12,.8), rgba(7,9,12,.68) 30%, rgba(7,9,12,.68) 75%, rgba(7,9,12,.92)); }
   .hero-inner, .hero-facts { text-shadow: 0 1px 6px rgba(0,0,0,.9); }
+  .hero-inner .btn, .wall-dots button { text-shadow: none; }
   .wall-query { font-size: .95em; padding: 8px 14px; }
   .hero-facts { position: relative; bottom: auto; margin-top: 22px; gap: 12px 18px; }
-  .fact b { font-size: 1.15em; } .fact svg { width: 26px; height: 26px; } .fact-sep { display: none; }
+  /* phone: the four figures stay on one line */
+  .hero-facts { flex-wrap: nowrap; gap: 0 12px; padding: 0; }
+  .fact { column-gap: 5px; }
+  .fact b { font-size: .98em; } .fact svg { width: 20px; height: 20px; } .fact span { font-size: 9.5px; letter-spacing: .03em; white-space: nowrap; }
+  .fact-sep, .fact-x { display: none; }
   .wall-dots button[aria-pressed="true"] { width: 64px; }
 }
 @media (prefers-reduced-motion: reduce) { .wall-row, .wall.searching .wall-card, .wall-text::after, .fact-clock .hand { animation: none; } .wall-plane { transition: none; } }
