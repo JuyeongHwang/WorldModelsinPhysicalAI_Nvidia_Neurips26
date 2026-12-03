@@ -221,7 +221,7 @@
           '<video class="cp-video" muted loop playsinline preload="auto" hidden></video>';
         html = '<div class="cp-head"><span class="cp-rank">Clip ' + el.dataset.rank + '</span>' +
           '<span class="cp-gt ' + (hit ? "hit" : "miss") + '">' + (hit ? "✓ matches the ground truth" : "✗ not a ground-truth match") + '</span>' +
-          '<button type="button" class="cp-close" aria-label="Close">×</button></div>' +
+          '</div>' +
           '<div class="cp-q">“' + esc(row.q) + '”</div>' +
           '<div class="cp-media">' + media + '<span class="cp-clock"></span></div>';
         if (p) {
@@ -264,7 +264,7 @@
         html = '<div class="cp-head"><span class="cp-rank">' + esc(el.dataset.label) + '</span>' +
           (okv === "na" ? "" : '<span class="cp-gt ' + (ok ? "hit" : "miss") + '">' +
             (okv ? (ok ? "✓ matches this query" : "✗ does not match this query") : (ok ? "✓ matches the ground truth" : "✗ not a ground-truth match")) + '</span>') +
-          '<button type="button" class="cp-close" aria-label="Close">×</button></div>' +
+          '</div>' +
           (el.dataset.q ? '<div class="cp-q">“' + esc(el.dataset.q) + '”</div>' : "") +
           '<div class="cp-media">' + (el.dataset.bgpos
             ? '<div class="cp-still cp-wallstill" style="background-position:' + esc(el.dataset.bgpos) + '"></div>'
@@ -326,7 +326,6 @@
         });
         barsEl.addEventListener("mouseleave", play);
       }
-      var cb = pop.querySelector(".cp-close"); if (cb) cb.addEventListener("click", function () { close(); });
       setPinned(!!pin);
       setTime(st.p ? B[st.p.indexOf(Math.max.apply(null, st.p))][0] : 0);
       place();
