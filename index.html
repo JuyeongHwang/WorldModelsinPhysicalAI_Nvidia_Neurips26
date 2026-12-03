@@ -69,6 +69,18 @@
     <div class="task-item"><small>Search scale</small><b>≈2,000 queries × 600+ clips</b><span>About 1.2 million (query, clip) pairs on the private test set.</span></div>
     <div class="task-item"><small>Limit</small><b>6 hours on one A100</b><span>One offline Docker run on the organizers' hardware (80 GB GPU), from raw video to rankings.</span></div>
   </div>
+  <div class="wall" id="wall" role="figure" aria-label="Scene wall: for each query, the clips that match it light up">
+    <div class="wall-stage"><div class="wall-plane" id="wall-plane"></div></div>
+    <div class="wall-hud">
+      <div class="wall-query"><span class="wall-label">Query</span><span class="wall-text" id="wall-text"></span></div>
+      <div class="wall-status" id="wall-status" aria-live="polite"></div>
+    </div>
+    <div class="wall-dots" id="wall-dots" role="group" aria-label="Choose a query"></div>
+  </div>
+  <p class="caption">
+    <b>The task.</b> Each query is checked against every clip; the outlined clips are its ground-truth matches among these
+    96 CASCADE clips. Move the pointer to tilt the wall, hover a clip to check it, or pick a query below the wall.
+  </p>
   <p class="task-why">
     <b>Why two stages.</b> Reading every one of the 1.2 million pairs with the decision model does not fit in 6 hours.
     Stage 1 scores each clip once and keeps 100 candidates per query, about 200,000 pairs, one sixth of the total.
@@ -266,6 +278,8 @@
 
 <div class="tooltip" id="tooltip" role="tooltip"></div>
 <script src="static/js/clip_data.js"></script>
+<script src="static/js/wall_data.js"></script>
+<script src="static/js/wall.js"></script>
 <script src="static/js/main.js"></script>
 </body>
 </html>

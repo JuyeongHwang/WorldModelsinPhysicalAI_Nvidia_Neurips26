@@ -445,3 +445,46 @@ footer { margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--hairli
 .task-item span { font-size: 0.86em; color: var(--caption); line-height: 1.4; display: block; }
 .task-why { font-size: 0.95em; margin: 0 0 18px; }
 @media (max-width: 760px) { .task { grid-template-columns: 1fr; } }
+
+/* ---------- scene wall (overview) ---------- */
+.wall { position: relative; height: 480px; margin: 0 0 8px; border-radius: 10px; overflow: hidden; background: #07090c; color: #fff; }
+.wall-stage { position: absolute; inset: 0; perspective: 1000px; }
+.wall-plane {
+  --rx: 0deg; --ry: 0deg;
+  position: absolute; left: -7%; right: -7%; top: 44px; display: grid; gap: 6px;
+  transform: rotateX(calc(20deg + var(--rx))) rotateY(var(--ry)) rotateZ(-5deg);
+  transform-origin: 50% 45%; transition: transform .35s ease-out; will-change: transform;
+}
+.wall-row { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; animation: wall-sway var(--dur, 12s) ease-in-out infinite; animation-direction: var(--dir, alternate); }
+.wall:hover .wall-row, .wall.offscreen .wall-row { animation-play-state: paused; }
+@keyframes wall-sway { from { transform: translateX(-16px); } to { transform: translateX(16px); } }
+.wall-card {
+  display: block; aspect-ratio: 16/9; border-radius: 4px;
+  background-image: url(../images/wall.jpg); background-size: 1200% 800%; background-repeat: no-repeat;
+  opacity: .62; filter: saturate(.7);
+  transition: opacity .45s, filter .45s, transform .45s, box-shadow .45s;
+}
+.wall.searching .wall-card { animation: wall-scan 1.3s ease-in-out both; animation-delay: calc(var(--col) * 55ms); }
+@keyframes wall-scan { 0%, 100% { opacity: .5; filter: saturate(.6); } 45% { opacity: 1; filter: saturate(1.1) brightness(1.25); } }
+.wall.found .wall-card { opacity: .28; filter: saturate(.4); }
+.wall.found .wall-card.on {
+  opacity: 1; filter: none; transform: scale(1.38); position: relative; z-index: 2;
+  box-shadow: 0 0 0 2px var(--good), 0 0 22px 5px rgba(63, 185, 95, .6);
+}
+.wall .wall-card:hover { opacity: 1; filter: none; }
+.wall-hud { position: absolute; left: 0; right: 0; top: 0; padding: 14px 18px 46px; pointer-events: none; text-align: center;
+  background: linear-gradient(to bottom, rgba(7,9,12,.95), rgba(7,9,12,.72) 55%, rgba(7,9,12,0)); }
+.wall-query { display: inline-flex; align-items: baseline; gap: 10px; max-width: 100%; background: rgba(20,22,26,.9); border: 1px solid rgba(255,255,255,.18);
+  border-radius: 30px; padding: 8px 18px; font-size: 1.02em; text-align: left; }
+.wall-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--data); flex: none; }
+.wall-text { font-style: italic; min-height: 1.5em; }
+.wall-text::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--data); animation: wall-caret 1s steps(2) infinite; }
+@keyframes wall-caret { 50% { opacity: 0; } }
+.wall-status { margin-top: 8px; font: 13px var(--mono); color: rgba(255,255,255,.85); min-height: 1.5em; }
+.wall-status b { color: #5fd97f; font-size: 1.2em; }
+.wall-dots { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; gap: 6px; }
+.wall-dots button { width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(20,22,26,.85); color: #fff;
+  font: 700 12px var(--font); cursor: pointer; }
+.wall-dots button[aria-pressed="true"] { background: var(--data); border-color: var(--data); color: #111; }
+@media (max-width: 760px) { .wall { height: 300px; } .wall-plane { top: 70px; gap: 3px; } .wall-row { gap: 3px; } .wall-query { font-size: .88em; padding: 7px 12px; } }
+@media (prefers-reduced-motion: reduce) { .wall-row, .wall.searching .wall-card, .wall-text::after { animation: none; } .wall-plane { transition: none; } }
