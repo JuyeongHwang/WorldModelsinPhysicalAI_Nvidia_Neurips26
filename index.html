@@ -182,15 +182,33 @@
 
 
       <h4>Atom probabilities every 0.5&nbsp;s</h4>
-    <div class="grid-3">
-      <div class="feat"><b>SigLIP2 · 10 tokens</b><p>Global + 3×3 regional tokens at 2&nbsp;fps.</p></div>
-      <div class="feat"><b>Optical flow · 1 token</b><p>96-d motion statistics every 0.5&nbsp;s.</p></div>
-      <div class="feat"><b>Cosmos-Embed1 · 1 token</b><p>4&nbsp;s windows for short actions.</p></div>
+    <div class="grid-3 feat-tabs" id="feat-tabs" role="tablist" aria-label="Input features">
+      <button type="button" class="feat" role="tab" data-feat="siglip" aria-selected="true"><b>SigLIP2 · 10 tokens</b><p>Global + 3×3 regional tokens at 2&nbsp;fps.</p></button>
+      <button type="button" class="feat" role="tab" data-feat="flow" aria-selected="false"><b>Optical flow · 1 token</b><p>96-d motion statistics every 0.5&nbsp;s.</p></button>
+      <button type="button" class="feat" role="tab" data-feat="cosmos" aria-selected="false"><b>Cosmos-Embed1 · 1 token</b><p>4&nbsp;s windows for short actions.</p></button>
     </div>
-    <div class="grid-3" style="margin-top:20px">
-      <div class="grid-item"><img class="media" src="static/images/flow_2s.jpg" alt="Optical flow at 2 seconds"><p><b>2 s</b>: ego turning</p></div>
-      <div class="grid-item"><img class="media" src="static/images/flow_7s.jpg" alt="Optical flow at 7 seconds"><p><b>7 s</b>: ego stopped</p></div>
-      <div class="grid-item"><img class="media" src="static/images/flow_16s.jpg" alt="Optical flow at 16 seconds"><p><b>16 s</b>: ego driving on</p></div>
+    <div class="feat-panel" id="feat-panel">
+      <div class="feat-view" data-feat="siglip">
+        <p class="feat-what"><b>What is in the frame.</b> Every frame at 2&nbsp;fps gives 1 token for the whole image and 9 tokens for a 3×3 grid, so the model can tell <i>where</i> something is.</p>
+        <div class="grid-3">
+          <div class="grid-item"><div class="sig"><img class="media" src="static/images/frame_2s.jpg" alt="Frame at 2 seconds with a 3 by 3 grid"><span class="sig-g">global</span><div class="sig-grid"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div></div><p><b>2 s</b></p></div>
+          <div class="grid-item"><div class="sig"><img class="media" src="static/images/frame_7s.jpg" alt="Frame at 7 seconds with a 3 by 3 grid"><span class="sig-g">global</span><div class="sig-grid"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div></div><p><b>7 s</b></p></div>
+          <div class="grid-item"><div class="sig"><img class="media" src="static/images/frame_16s.jpg" alt="Frame at 16 seconds with a 3 by 3 grid"><span class="sig-g">global</span><div class="sig-grid"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></div></div><p><b>16 s</b></p></div>
+        </div>
+      </div>
+      <div class="feat-view" data-feat="flow" hidden>
+        <p class="feat-what"><b>How things move.</b> Optical flow between consecutive frames at 10&nbsp;fps, summarised per 0.5&nbsp;s: overall motion, expansion, rotation, and motion in a 4×3 grid. It tells ego turning, stopping and driving apart.</p>
+        <div class="grid-3">
+          <div class="grid-item"><img class="media" src="static/images/flow_2s.jpg" alt="Optical flow at 2 seconds"><p><b>2 s</b>: ego turning</p></div>
+          <div class="grid-item"><img class="media" src="static/images/flow_7s.jpg" alt="Optical flow at 7 seconds"><p><b>7 s</b>: ego stopped</p></div>
+          <div class="grid-item"><img class="media" src="static/images/flow_16s.jpg" alt="Optical flow at 16 seconds"><p><b>16 s</b>: ego driving on</p></div>
+        </div>
+      </div>
+      <div class="feat-view" data-feat="cosmos" hidden>
+        <p class="feat-what"><b>What happens over a few seconds.</b> A video encoder reads a 4&nbsp;s window (8 frames) and gives one 768-d embedding, plus its similarity to each atom's text. The window moves by 1&nbsp;s, so short actions such as a lane change or a stop are seen whole.</p>
+        <div class="cos" id="cos"></div>
+        <p class="cos-read" id="cos-read">Point at a window.</p>
+      </div>
     </div>
     <p style="margin-top:18px">
       A 4-layer Transformer scores every atom at every 0.5&nbsp;s step (6-seed ensemble). A VLM teacher labels 10,000 extra

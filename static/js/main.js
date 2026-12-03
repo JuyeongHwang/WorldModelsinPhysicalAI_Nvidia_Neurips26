@@ -378,6 +378,34 @@
     });
   })();
 
+  /* ---------------- input features: pick a card to see what it holds ---------------- */
+  (function () {
+    var tabs = [].slice.call(document.querySelectorAll("#feat-tabs .feat"));
+    var views = [].slice.call(document.querySelectorAll("#feat-panel .feat-view"));
+    if (!tabs.length) return;
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () {
+        tabs.forEach(function (o) { o.setAttribute("aria-selected", o === t); });
+        views.forEach(function (v) { v.hidden = v.dataset.feat !== t.dataset.feat; });
+      });
+    });
+    // Cosmos-Embed1: 4 s windows centred every 1 s over the 20 s clip, drawn on 5 staggered rows
+    var cos = document.getElementById("cos"), read = document.getElementById("cos-read");
+    if (!cos) return;
+    var html = "";
+    for (var c = 2; c <= 18; c++) {
+      html += '<i data-c="' + c + '" style="left:' + ((c - 2) / 20 * 100) + '%;width:' + (4 / 20 * 100) + '%;top:' + (10 + ((c - 2) % 5) * 27) + 'px"></i>';
+    }
+    cos.innerHTML = html;
+    cos.insertAdjacentHTML("afterend", '<div class="cos-axis"><span>0 s</span><span>5 s</span><span>10 s</span><span>15 s</span><span>20 s</span></div>');
+    cos.addEventListener("mouseover", function (e) {
+      if (e.target.tagName !== "I") return;
+      var c = +e.target.dataset.c;
+      read.innerHTML = "window " + (c - 2) + "–" + (c + 2) + " s · 8 frames → one 768-d embedding";
+    });
+    cos.addEventListener("mouseleave", function () { read.textContent = "Point at a window."; });
+  })();
+
   /* ---------------- Stage 2 decision-head illustration ---------------- */
   (function () {
     var el = document.getElementById("dec-demo");
