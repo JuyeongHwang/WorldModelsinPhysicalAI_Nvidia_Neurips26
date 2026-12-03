@@ -270,7 +270,7 @@
             ? '<div class="cp-still cp-wallstill" style="background-position:' + esc(el.dataset.bgpos) + '"></div>'
             : '<img class="cp-still" src="' + esc(el.dataset.img) + '" alt="' + esc(el.dataset.label) + '">') +
           '<video class="cp-video" muted loop playsinline preload="auto" hidden></video><span class="cp-clock"></span></div>' +
-          '<div class="cp-note">' + esc(el.dataset.note || "A CASCADE clip. Scores in the overview are illustrative.") + '</div>';
+          '<div class="cp-note">' + esc(el.dataset.note || "") + '</div>';
         if (el.dataset.video) st.vsrc = VDIR + el.dataset.video + ".mp4";
       }
       pop.innerHTML = html;
