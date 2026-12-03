@@ -54,12 +54,6 @@
         Leaderboard
       </a>
     </div>
-
-    <div class="stats">
-      <div class="stat"><b>1st / 14</b><span>teams on the test leaderboard</span></div>
-      <div class="stat"><b>0.445</b><span>R-Precision (2nd place: 0.434)</span></div>
-      <div class="stat"><b>0.335</b><span>Hard-query R-Precision (2nd place: 0.309)</span></div>
-    </div>
   </header>
 
   <!-- ================= TEASER ================= -->
@@ -79,7 +73,7 @@
   </div>
   <p class="caption">
     <b>The task.</b> Each query is checked against every clip; the outlined clips are its ground-truth matches among these
-    96 CASCADE clips. Move the pointer to tilt the wall, hover a clip to check it, or pick a query below the wall.
+    96 CASCADE clips. Move the pointer to tilt the wall, hover a clip to enlarge and play it, or pick a query below the wall.
   </p>
   <p class="task-why">
     <b>Why two stages.</b> Reading every one of the 1.2 million pairs with the decision model does not fit in 6 hours.
@@ -278,8 +272,8 @@
 
 <div class="tooltip" id="tooltip" role="tooltip"></div>
 <script src="static/js/clip_data.js"></script>
+<script src="static/js/main.js"></script>
 <script src="static/js/wall_data.js"></script>
 <script src="static/js/wall.js"></script>
-<script src="static/js/main.js"></script>
 </body>
 </html>

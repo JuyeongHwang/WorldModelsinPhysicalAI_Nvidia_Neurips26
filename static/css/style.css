@@ -488,3 +488,6 @@ footer { margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--hairli
 .wall-dots button[aria-pressed="true"] { background: var(--data); border-color: var(--data); color: #111; }
 @media (max-width: 760px) { .wall { height: 300px; } .wall-plane { top: 70px; gap: 3px; } .wall-row { gap: 3px; } .wall-query { font-size: .88em; padding: 7px 12px; } }
 @media (prefers-reduced-motion: reduce) { .wall-row, .wall.searching .wall-card, .wall-text::after { animation: none; } .wall-plane { transition: none; } }
+.cp-wallstill { aspect-ratio: 16/9; background-image: url(../images/wall.jpg); background-size: 1200% 800%; background-repeat: no-repeat; }
+.wall-card { cursor: zoom-in; }
+.wall-card:focus-visible { outline: 2px solid #fff; outline-offset: 2px; opacity: 1; }

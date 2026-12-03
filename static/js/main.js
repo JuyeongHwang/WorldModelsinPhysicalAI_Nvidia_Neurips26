@@ -238,13 +238,18 @@
           ((p || c1) ? "Probabilities are model output for this query and clip; point at a cell to jump there." : "") + '</div>';
         st.p = p; st.vsrc = VDIR + id + ".mp4";
       } else {
-        var ok = el.classList.contains("hit");
+        // data-ok ("1", "0" or "na") overrides the hit / miss class; the scene wall sets it for the current query
+        var okv = el.dataset.ok, ok = okv ? okv === "1" : el.classList.contains("hit");
         html = '<div class="cp-head"><span class="cp-rank">' + esc(el.dataset.label) + '</span>' +
-          '<span class="cp-gt ' + (ok ? "hit" : "miss") + '">' + (ok ? "✓ matches the ground truth" : "✗ not a ground-truth match") + '</span>' +
+          (okv === "na" ? "" : '<span class="cp-gt ' + (ok ? "hit" : "miss") + '">' +
+            (okv ? (ok ? "✓ matches this query" : "✗ does not match this query") : (ok ? "✓ matches the ground truth" : "✗ not a ground-truth match")) + '</span>') +
           '<button type="button" class="cp-close" aria-label="Close">×</button></div>' +
-          '<div class="cp-media"><img class="cp-still" src="' + esc(el.dataset.img) + '" alt="' + esc(el.dataset.label) + '">' +
+          (el.dataset.q ? '<div class="cp-q">“' + esc(el.dataset.q) + '”</div>' : "") +
+          '<div class="cp-media">' + (el.dataset.bgpos
+            ? '<div class="cp-still cp-wallstill" style="background-position:' + esc(el.dataset.bgpos) + '"></div>'
+            : '<img class="cp-still" src="' + esc(el.dataset.img) + '" alt="' + esc(el.dataset.label) + '">') +
           '<video class="cp-video" muted loop playsinline preload="auto" hidden></video><span class="cp-clock"></span></div>' +
-          '<div class="cp-note">A CASCADE clip. Scores in the overview are illustrative.</div>';
+          '<div class="cp-note">' + esc(el.dataset.note || "A CASCADE clip. Scores in the overview are illustrative.") + '</div>';
         if (el.dataset.video) st.vsrc = VDIR + el.dataset.video + ".mp4";
       }
       pop.innerHTML = html;
@@ -337,6 +342,7 @@
     window.addEventListener("scroll", function () { if (!pop.hidden && !pinned) close(); }, { passive: true });
     window.addEventListener("resize", function () { if (!pop.hidden) place(); });
 
+    window.clipPopup = { bind: bind }; // for other scripts (the scene wall)
     [].forEach.call(document.querySelectorAll(".qclip"), bind);
     [].forEach.call(document.querySelectorAll(".rk"), function (el) {
       var img = el.querySelector("img");
