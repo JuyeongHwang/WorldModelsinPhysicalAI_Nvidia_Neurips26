@@ -240,7 +240,8 @@
       } else if (el.dataset.bare) {
         // scene wall: the clip alone, no text; the frame colour says whether it matches the current query
         html = '<div class="cp-media"><div class="cp-still cp-wallstill" style="background-position:' + esc(el.dataset.bgpos) + '"></div>' +
-          '<video class="cp-video" muted loop playsinline preload="auto" hidden></video></div>';
+          '<video class="cp-video" muted loop playsinline preload="auto" hidden></video>' +
+          '<button type="button" class="cp-close" aria-label="Close">×</button></div>';
         st.vsrc = VDIR + el.dataset.video + ".mp4";
       } else {
         // data-ok ("1", "0" or "na") overrides the hit / miss class; the scene wall sets it for the current query

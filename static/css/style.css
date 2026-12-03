@@ -411,7 +411,11 @@ footer { margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--hairli
 .cp-gt.hit { color: var(--good); }
 .cp-gt.miss { color: var(--bad); }
 .cp-close { margin-left: auto; border: 0; background: transparent; color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; padding: 0 4px; visibility: hidden; }
-.clip-pop.pinned .cp-close { visibility: visible; }
+.clip-pop .cp-close { visibility: visible; border-radius: 50%; width: 26px; height: 26px; padding: 0; }
+.clip-pop .cp-close:hover { background: var(--b3); }
+.clip-pop.bare .cp-close { position: absolute; top: 8px; right: 8px; margin: 0; z-index: 2; width: 30px; height: 30px;
+  background: rgba(0,0,0,.6); color: #fff; border: 1px solid rgba(255,255,255,.35); }
+.clip-pop.bare .cp-close:hover { background: rgba(0,0,0,.85); border-color: #fff; }
 .cp-q { font-style: italic; margin: 4px 0 8px; }
 .cp-media { position: relative; border-radius: 6px; overflow: hidden; background: #000; }
 .cp-frames { aspect-ratio: 16/9; background-size: 1000% 100%; background-repeat: no-repeat; }
