@@ -46,10 +46,13 @@
   // Scene k = clip letter; scores are illustrative (same as the paper figure).
   // CASCADE clip behind each still, used to play it in the popup.
   // Ground truth for the overview query (CASCADE val query 00023): scenes A, B and C are relevant clips.
+  // I to M are not relevant, but both atoms hold in them according to the CASCADE annotations (the ego vehicle
+  // stops and an adult pedestrian jaywalks, without the causal link), so they are the clips Stage 1 can confuse.
   var SCENE_OK = { A: true, B: true, C: true };
-  var SCENE_CLIP = { A: "0308748d", B: "862c5fdd", C: "e0651972", D: "17ca6169", E: "b6e8ee83", F: "1103f6f4", G: "07d13b32", H: "7eb9e0e3" };
-  var stage1 = [["A", 1, 1.5], ["D", 4, 1.25], ["B", 2, 1.15], ["C", 3, 1.0], ["E", 5, 0.75], ["F", 6, 0.55], ["G", 7, 0.35], ["H", 8, 0.2]];
-  var stage2 = [["A", 1, 0.92, true], ["B", 2, 0.85, true], ["C", 3, 0.78, true], ["D", 4, 0.15, false], ["E", 5, 0.08, false]];
+  var SCENE_CLIP = { A: "0308748d", B: "862c5fdd", C: "e0651972", D: "17ca6169", E: "b6e8ee83", F: "1103f6f4", G: "07d13b32", H: "7eb9e0e3",
+    I: "6065c42c", J: "112e4dcf", K: "6cfd4147", L: "f0b784f8", M: "2e412d6e" };
+  var stage1 = [["A", 1, 1.5], ["I", 4, 1.25], ["B", 2, 1.15], ["C", 3, 1.0], ["J", 5, 0.75], ["K", 6, 0.55], ["L", 7, 0.35], ["M", 8, 0.2]];
+  var stage2 = [["A", 1, 0.92, true], ["B", 2, 0.85, true], ["C", 3, 0.78, true], ["I", 4, 0.15, false], ["J", 5, 0.08, false]];
 
   var s1 = document.getElementById("stage1-ranks");
   stage1.forEach(function (r, i) {
@@ -338,7 +341,7 @@
     [].forEach.call(document.querySelectorAll(".rk"), function (el) {
       var img = el.querySelector("img");
       el.dataset.img = img.getAttribute("src"); el.dataset.label = img.alt;
-      var letter = (el.dataset.img.match(/([A-H])\.jpg$/) || [])[1];
+      var letter = (el.dataset.img.match(/([A-M])\.jpg$/) || [])[1];
       if (SCENE_CLIP[letter]) el.dataset.video = SCENE_CLIP[letter];
       el.tabIndex = 0; el.setAttribute("role", "button"); el.setAttribute("aria-label", "Enlarge " + img.alt);
       bind(el);

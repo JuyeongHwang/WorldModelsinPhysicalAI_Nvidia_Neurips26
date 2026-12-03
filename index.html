@@ -64,6 +64,16 @@
 
   <!-- ================= TEASER ================= -->
   <h2>Overview</h2>
+  <div class="task">
+    <div class="task-item"><small>Task</small><b>Query → ranked clips</b><span>For each natural-language query, return up to 100 driving clips, best first.</span></div>
+    <div class="task-item"><small>Search scale</small><b>≈2,000 queries × 600+ clips</b><span>About 1.2 million (query, clip) pairs on the private test set.</span></div>
+    <div class="task-item"><small>Limit</small><b>6 hours on one A100</b><span>One offline Docker run on the organizers' hardware (80 GB GPU), from raw video to rankings.</span></div>
+  </div>
+  <p class="task-why">
+    <b>Why two stages.</b> Reading every one of the 1.2 million pairs with the decision model does not fit in 6 hours.
+    Stage 1 scores each clip once and keeps 100 candidates per query, about 200,000 pairs, one sixth of the total.
+    Stage 2 spends the remaining time on those.
+  </p>
   <div class="teaser" role="figure" aria-label="Two-stage retrieval overview with real CASCADE scenes">
     <div class="stage">
       <div class="stage-head">(a) Stage 1 · Probabilistic temporal grounding <span>· every clip, cheap: narrows the search to 100</span></div>
@@ -80,7 +90,7 @@
     </div>
   </div>
   <p class="caption">
-    <b>Atoms first, then Jev.</b> Stage 1 grounds atoms in time to cut thousands of clips down to 100 cheaply.
+    <b>Atoms first, then Jev.</b> Stage 1 grounds atoms in time to cut each query's 600+ clips down to 100 cheaply.
     Stage 2, the VideoJev-4B decision model, makes the final call on those 100. Real CASCADE frames; scores are illustrative.
   </p>
 
