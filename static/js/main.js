@@ -44,6 +44,8 @@
 
   /* ---------------- overview figure ---------------- */
   // Scene k = clip letter; scores are illustrative (same as the paper figure).
+  // CASCADE clip behind each still, used to play it in the popup.
+  var SCENE_CLIP = { A: "0308748d", B: "862c5fdd", C: "e0651972", D: "17ca6169", E: "b6e8ee83", F: "1103f6f4", G: "07d13b32", H: "7eb9e0e3" };
   var stage1 = [["A", 1, 1.5], ["D", 4, 1.25], ["B", 2, 1.15], ["C", 3, 1.0], ["E", 5, 0.75], ["F", 6, 0.55], ["G", 7, 0.35], ["H", 8, 0.2]];
   var stage2 = [["A", 1, 0.92, true], ["B", 2, 0.85, true], ["C", 3, 0.78, true], ["D", 4, 0.15, false], ["E", 5, 0.08, false]];
 
@@ -138,7 +140,7 @@
     }
     function mark(t, cell) { // cell: mark this cell instead of the one containing t
       if (!st) return;
-      if (st.clock) st.clock.textContent = "t = " + (Math.round(t * 10) / 10) + " s";
+      if (st.clock && (st.video || st.frames)) st.clock.textContent = "t = " + (Math.round(t * 10) / 10) + " s";
       if (!st.bars) { mark1(t); return; }
       var i = cell === undefined ? cellOf(t) : cell;
       st.bars.forEach(function (b, k) { b.classList.toggle("now", k === i); });
@@ -233,23 +235,26 @@
       } else {
         html = '<div class="cp-head"><span class="cp-rank">' + esc(el.dataset.label) + '</span>' +
           '<button type="button" class="cp-close" aria-label="Close">×</button></div>' +
-          '<div class="cp-media"><img class="cp-still" src="' + esc(el.dataset.img) + '" alt="' + esc(el.dataset.label) + '"></div>' +
-          '<div class="cp-note">Still frame from a CASCADE clip. Scores in the overview are illustrative.</div>';
+          '<div class="cp-media"><img class="cp-still" src="' + esc(el.dataset.img) + '" alt="' + esc(el.dataset.label) + '">' +
+          '<video class="cp-video" muted loop playsinline preload="auto" hidden></video><span class="cp-clock"></span></div>' +
+          '<div class="cp-note">A CASCADE clip. Scores in the overview are illustrative.</div>';
+        if (el.dataset.video) st.vsrc = VDIR + el.dataset.video + ".mp4";
       }
       pop.innerHTML = html;
       pop.hidden = false;
       st.video = null; // set once the mp4 has loaded; until then (or if there is none) the frame strip is shown
       st.frames = pop.querySelector(".cp-frames");
-      st.clock = st.frames ? pop.querySelector(".cp-clock") : null;
+      st.clock = pop.querySelector(".cp-clock");
       st.read = pop.querySelector(".cp-read");
       st.bars = st.p ? [].slice.call(pop.querySelectorAll(".cp-bars i")) : null;
       var vid = pop.querySelector(".cp-video"), mine = st;
-      if (vid) {
+      if (vid && st.vsrc) {
         vid.addEventListener("loadeddata", function () {
           if (st !== mine) return;
-          var playing = !!playT;
+          var playing = !!playT || !st.frames;
           stop();
-          st.video = vid; vid.hidden = false; st.frames.style.display = "none";
+          var old = st.frames || pop.querySelector(".cp-still");
+          st.video = vid; vid.hidden = false; if (old) old.style.display = "none";
           var fn = pop.querySelector(".cp-fnote"); if (fn) fn.remove();
           vid.currentTime = st.t;
           if (playing) play();
@@ -329,6 +334,8 @@
     [].forEach.call(document.querySelectorAll(".rk"), function (el) {
       var img = el.querySelector("img");
       el.dataset.img = img.getAttribute("src"); el.dataset.label = img.alt;
+      var letter = (el.dataset.img.match(/([A-H])\.jpg$/) || [])[1];
+      if (SCENE_CLIP[letter]) el.dataset.video = SCENE_CLIP[letter];
       el.tabIndex = 0; el.setAttribute("role", "button"); el.setAttribute("aria-label", "Enlarge " + img.alt);
       bind(el);
     });
