@@ -45,6 +45,8 @@
   /* ---------------- overview figure ---------------- */
   // Scene k = clip letter; scores are illustrative (same as the paper figure).
   // CASCADE clip behind each still, used to play it in the popup.
+  // Ground truth for the overview query (CASCADE val query 00023): scenes A, B and C are relevant clips.
+  var SCENE_OK = { A: true, B: true, C: true };
   var SCENE_CLIP = { A: "0308748d", B: "862c5fdd", C: "e0651972", D: "17ca6169", E: "b6e8ee83", F: "1103f6f4", G: "07d13b32", H: "7eb9e0e3" };
   var stage1 = [["A", 1, 1.5], ["D", 4, 1.25], ["B", 2, 1.15], ["C", 3, 1.0], ["E", 5, 0.75], ["F", 6, 0.55], ["G", 7, 0.35], ["H", 8, 0.2]];
   var stage2 = [["A", 1, 0.92, true], ["B", 2, 0.85, true], ["C", 3, 0.78, true], ["D", 4, 0.15, false], ["E", 5, 0.08, false]];
@@ -53,7 +55,7 @@
   stage1.forEach(function (r, i) {
     var cut = i >= 5;
     s1.insertAdjacentHTML("beforeend",
-      '<div class="rk' + (cut ? " cut" : "") + '"><img src="' + IMG + r[0] + '.jpg" alt="Scene ' + r[1] + '">' +
+      '<div class="rk ' + (SCENE_OK[r[0]] ? "hit" : "miss") + (cut ? " cut" : "") + '"><img src="' + IMG + r[0] + '.jpg" alt="Scene ' + r[1] + '">' +
       '<span class="no">' + (i + 1) + '</span>' +
       '<div class="lbl"><span>Scene ' + r[1] + '</span></div>' +
       '<div class="bar" style="width:' + (r[2] / 1.5 * 100) + '%"></div></div>');
@@ -61,7 +63,7 @@
   var s2 = document.getElementById("stage2-ranks");
   stage2.forEach(function (r, i) {
     s2.insertAdjacentHTML("beforeend",
-      '<div class="rk"><img src="' + IMG + r[0] + '.jpg" alt="Scene ' + r[1] + '">' +
+      '<div class="rk ' + (SCENE_OK[r[0]] ? "hit" : "miss") + '"><img src="' + IMG + r[0] + '.jpg" alt="Scene ' + r[1] + '">' +
       '<span class="no">' + (i + 1) + '</span>' +
       '<div class="lbl"><span>Scene ' + r[1] + '</span>' +
       (r[3] ? '<span class="ok">✓ match</span>' : '<span class="wrong">✗ no match</span>') + '</div>' +
@@ -233,7 +235,9 @@
           ((p || c1) ? "Probabilities are model output for this query and clip; point at a cell to jump there." : "") + '</div>';
         st.p = p; st.vsrc = VDIR + id + ".mp4";
       } else {
+        var ok = el.classList.contains("hit");
         html = '<div class="cp-head"><span class="cp-rank">' + esc(el.dataset.label) + '</span>' +
+          '<span class="cp-gt ' + (ok ? "hit" : "miss") + '">' + (ok ? "✓ matches the ground truth" : "✗ not a ground-truth match") + '</span>' +
           '<button type="button" class="cp-close" aria-label="Close">×</button></div>' +
           '<div class="cp-media"><img class="cp-still" src="' + esc(el.dataset.img) + '" alt="' + esc(el.dataset.label) + '">' +
           '<video class="cp-video" muted loop playsinline preload="auto" hidden></video><span class="cp-clock"></span></div>' +
