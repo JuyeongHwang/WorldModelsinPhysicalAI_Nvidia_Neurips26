@@ -74,7 +74,8 @@
   QUAL.forEach(function (row) {
     var hits = row.top.filter(function (c) { return c[1]; }).length;
     var cells = row.top.map(function (c, i) {
-      return '<div class="qclip ' + (c[1] ? "hit" : "miss") + '">' +
+      return '<div class="qclip ' + (c[1] ? "hit" : "miss") + '" tabindex="0" role="button" aria-label="Enlarge clip ' + (i + 1) + '"' +
+        ' data-row="' + QUAL.indexOf(row) + '" data-clip="' + c[0] + '" data-rank="' + (i + 1) + '">' +
         '<div class="flip" style="background-image:url(static/images/results/' + c[0] + '.jpg)"></div>' +
         '<span class="no">' + (i + 1) + '</span>' +
         '<span class="mark">' + (c[1] ? "✓" : "✗") + '</span></div>';
@@ -99,6 +100,182 @@
     }, 450);
   }
 
+
+  /* ---------------- clip popup: enlarged clip + Stage 2 probabilities ---------------- */
+  (function () {
+    var S2 = window.S2_DATA || { p: {}, bounds: [] };
+    var VIDEOS = window.CLIP_VIDEOS || {};
+    var B = S2.bounds;
+    var STEP = 2; // seconds between frames of a strip
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var pop = document.createElement("div");
+    pop.className = "clip-pop"; pop.hidden = true; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "Clip detail");
+    document.body.appendChild(pop);
+
+    var anchor = null, pinned = false, showT = null, hideT = null, playT = null;
+    var st = null; // state of the open popup
+
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); }
+    function cellOf(t) {
+      for (var i = 0; i < B.length; i++) if (t < B[i][1]) return i;
+      return B.length - 1;
+    }
+    function cellLabel(i) {
+      return (i === B.length - 1) ? B[i][0] + " s–end" : B[i][0] + "–" + B[i][1] + " s";
+    }
+
+    function setTime(t) { // show clip time t (seconds) in the media and mark the matching cell
+      if (!st) return;
+      st.t = t;
+      if (st.video) { if (Math.abs(st.video.currentTime - t) > 0.3) st.video.currentTime = t; }
+      else if (st.frames) {
+        var f = Math.max(0, Math.min(NF - 1, Math.round(t / STEP)));
+        st.frames.style.backgroundPosition = (f / (NF - 1) * 100) + "% 0";
+      }
+      mark(t);
+    }
+    function mark(t, cell) { // cell: mark this cell instead of the one containing t
+      if (!st) return;
+      if (st.clock) st.clock.textContent = "t = " + (Math.round(t * 10) / 10) + " s";
+      if (!st.bars) return;
+      var i = cell === undefined ? cellOf(t) : cell;
+      st.bars.forEach(function (b, k) { b.classList.toggle("now", k === i); });
+      st.read.innerHTML = "cell " + cellLabel(i) + " · p = <b>" + st.p[i].toFixed(2) + "</b>";
+    }
+    function play() {
+      stop();
+      if (!st || reduce) return;
+      if (st.video) { var pr = st.video.play(); if (pr && pr.catch) pr.catch(function () {}); return; }
+      if (st.frames) playT = setInterval(function () {
+        var f = (Math.round(st.t / STEP) + 1) % NF;
+        setTime(f * STEP);
+      }, 700);
+    }
+    function stop() {
+      if (playT) { clearInterval(playT); playT = null; }
+      if (st && st.video) st.video.pause();
+    }
+
+    function place() {
+      var r = anchor.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
+      var w = pop.offsetWidth, h = pop.offsetHeight;
+      var left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, vw - w - 12));
+      var top;
+      if (r.bottom + 8 + h <= vh - 8) top = r.bottom + 8;
+      else if (r.top - 8 - h >= 8) top = r.top - 8 - h;
+      else {
+        // no room above or below: sit beside the clip so it stays visible
+        top = Math.max(8, Math.min(r.top + r.height / 2 - h / 2, vh - h - 8));
+        if (r.right + 8 + w <= vw - 12) left = r.right + 8;
+        else if (r.left - 8 - w >= 12) left = r.left - 8 - w;
+      }
+      pop.style.left = left + "px"; pop.style.top = top + "px";
+    }
+
+    function open(el, pin) {
+      clearTimeout(hideT); clearTimeout(showT);
+      if (anchor === el && !pop.hidden) { if (pin) setPinned(true); return; }
+      close(true);
+      anchor = el; st = { t: 0 };
+      var html;
+      if (el.dataset.clip) {
+        var row = QUAL[+el.dataset.row], id = el.dataset.clip, hit = el.classList.contains("hit");
+        var p = (S2.p[el.dataset.row] || {})[id];
+        var media = VIDEOS[id]
+          ? '<video class="cp-video" src="' + esc(VIDEOS[id]) + '" muted loop playsinline preload="metadata"></video>'
+          : '<div class="cp-frames" style="background-image:url(static/images/results/' + id + '.jpg)"></div>';
+        html = '<div class="cp-head"><span class="cp-rank">Stage 1 rank ' + el.dataset.rank + '</span>' +
+          '<span class="cp-gt ' + (hit ? "hit" : "miss") + '">' + (hit ? "✓ matches the ground truth" : "✗ not a ground-truth match") + '</span>' +
+          '<button type="button" class="cp-close" aria-label="Close">×</button></div>' +
+          '<div class="cp-q">“' + esc(row.q) + '”</div>' +
+          '<div class="cp-media">' + media + '<span class="cp-clock"></span></div>';
+        if (p) {
+          var best = p.indexOf(Math.max.apply(null, p));
+          html += '<div class="cp-chart"><div class="cp-title"><span>Stage 2 · p(query holds) per cell</span>' +
+            '<span>s<sub>2</sub> = max = <b>' + p[best].toFixed(2) + '</b></span></div>' +
+            '<div class="cp-bars">' + p.map(function (v, i) {
+              return '<i class="' + (i === best ? "best" : "") + '" data-i="' + i + '"><u style="height:' + Math.max(2, v * 100).toFixed(1) + '%"></u></i>';
+            }).join("") + '</div>' +
+            '<div class="cp-axis"><span>0 s</span><span>5 s</span><span>10 s</span><span>15 s</span><span>20 s</span></div>' +
+            '<div class="cp-read"></div></div>';
+        }
+        html += '<div class="cp-note">' + (VIDEOS[id] ? "" : "Frames every 2 s. ") +
+          (p ? "Probabilities are the model's output for this query and clip; point at a cell to jump there." : "") + '</div>';
+        st.p = p;
+      } else {
+        html = '<div class="cp-head"><span class="cp-rank">' + esc(el.dataset.label) + '</span>' +
+          '<button type="button" class="cp-close" aria-label="Close">×</button></div>' +
+          '<div class="cp-media"><img class="cp-still" src="' + esc(el.dataset.img) + '" alt="' + esc(el.dataset.label) + '"></div>' +
+          '<div class="cp-note">Still frame from a CASCADE clip. Scores in the overview are illustrative.</div>';
+      }
+      pop.innerHTML = html;
+      pop.hidden = false;
+      st.video = pop.querySelector(".cp-video");
+      st.frames = pop.querySelector(".cp-frames");
+      st.clock = (st.video || st.frames) ? pop.querySelector(".cp-clock") : null;
+      st.read = pop.querySelector(".cp-read");
+      st.bars = st.p ? [].slice.call(pop.querySelectorAll(".cp-bars i")) : null;
+      if (st.video) st.video.addEventListener("timeupdate", function () { if (st && st.video === this) { st.t = this.currentTime; mark(st.t); } });
+      if (st.bars) {
+        var barsEl = pop.querySelector(".cp-bars");
+        st.bars.forEach(function (b) {
+          var i = +b.dataset.i;
+          var go = function () { // a frame strip has one frame per 2 s, so show the frame nearest to the cell
+            stop();
+            setTime(st.video ? B[i][0] : Math.min((NF - 1) * STEP, Math.round((B[i][0] + B[i][1]) / 2 / STEP) * STEP));
+            mark(st.t, i);
+          };
+          b.addEventListener("mouseenter", go);
+          b.addEventListener("click", go);
+        });
+        barsEl.addEventListener("mouseleave", play);
+      }
+      pop.querySelector(".cp-close").addEventListener("click", function () { close(); });
+      setPinned(!!pin);
+      setTime(st.p ? B[st.p.indexOf(Math.max.apply(null, st.p))][0] : 0);
+      place();
+      play();
+    }
+    function setPinned(v) { pinned = v; pop.classList.toggle("pinned", v); }
+    function close(keepAnchor) {
+      clearTimeout(showT); clearTimeout(hideT);
+      stop();
+      pop.hidden = true; pop.innerHTML = ""; st = null; pinned = false; pop.classList.remove("pinned");
+      if (!keepAnchor) anchor = null;
+    }
+    function later() { clearTimeout(hideT); if (!pinned) hideT = setTimeout(function () { close(); }, 220); }
+
+    function bind(el) {
+      el.addEventListener("mouseenter", function () {
+        clearTimeout(hideT); clearTimeout(showT);
+        if (pinned) return;
+        showT = setTimeout(function () { open(el, false); }, 140);
+      });
+      el.addEventListener("mouseleave", function () { clearTimeout(showT); later(); });
+      el.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (anchor === el && pinned) close(); else { if (anchor !== el) close(); open(el, true); }
+      });
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
+      });
+    }
+    pop.addEventListener("mouseenter", function () { clearTimeout(hideT); });
+    pop.addEventListener("mouseleave", later);
+    pop.addEventListener("click", function (e) { e.stopPropagation(); });
+    document.addEventListener("click", function () { if (!pop.hidden) close(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pop.hidden) { var a = anchor; close(); if (a) a.focus(); } });
+    window.addEventListener("scroll", function () { if (!pop.hidden && !pinned) close(); }, { passive: true });
+    window.addEventListener("resize", function () { if (!pop.hidden) place(); });
+
+    [].forEach.call(document.querySelectorAll(".qclip"), bind);
+    [].forEach.call(document.querySelectorAll(".rk"), function (el) {
+      var img = el.querySelector("img");
+      el.dataset.img = img.getAttribute("src"); el.dataset.label = img.alt;
+      el.tabIndex = 0; el.setAttribute("role", "button"); el.setAttribute("aria-label", "Enlarge " + img.alt);
+      bind(el);
+    });
+  })();
 
   /* ---------------- Stage 2 decision-head illustration ---------------- */
   (function () {
