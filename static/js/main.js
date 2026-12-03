@@ -338,14 +338,13 @@
       pop.hidden = true; pop.innerHTML = ""; st = null; pinned = false; pop.classList.remove("pinned");
       if (!keepAnchor) anchor = null;
     }
-    function later() { clearTimeout(hideT); if (!pinned) hideT = setTimeout(function () { close(); }, anchor && anchor.dataset.bare ? 60 : 180); }
+    function later() { clearTimeout(hideT); if (!pinned) hideT = setTimeout(function () { close(); }, anchor && anchor.dataset.bare ? 60 : 120); }
 
     function bind(el) {
       el.addEventListener("mouseenter", function () {
         clearTimeout(hideT); clearTimeout(showT);
         if (pinned) return;
-        if (el.dataset.bare) open(el, false); // the wall answers at once
-        else showT = setTimeout(function () { open(el, false); }, 70);
+        open(el, false); // no delay: the popup answers at once
       });
       el.addEventListener("mouseleave", function () { clearTimeout(showT); later(); });
       el.addEventListener("click", function (e) {

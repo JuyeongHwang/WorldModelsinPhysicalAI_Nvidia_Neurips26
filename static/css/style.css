@@ -412,6 +412,7 @@ footer { margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--hairli
   background: var(--card); color: var(--text); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px 10px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35); font-size: 14px; line-height: 1.4; text-align: left;
 }
+.clip-pop { animation: cp-in .1s ease-out; }
 .clip-pop[hidden] { display: none; }
 /* scene wall: the clip alone, framed like the cards around it */
 .clip-pop.bare {
