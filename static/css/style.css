@@ -767,3 +767,10 @@ footer { margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--hairli
 #score-row .score-box { flex: 1 1 0; min-width: 0; padding: 8px 10px; }
 #score-row .score-box b { font-size: 17px; }
 @media (max-width: 760px) { #score-row { flex-wrap: wrap; } #score-row .score-box { flex: 1 1 28%; } }
+
+/* affiliation line with logos: the Kakao Mobility wordmark (white "mobility" on the dark hero) and the Korea University crest */
+.affiliations.with-logos { display: flex; justify-content: center; align-items: center; gap: 34px; margin: 14px 0 20px; }
+.affiliations.with-logos span { display: inline-flex; align-items: center; gap: 9px; margin: 0; font-weight: 500; color: rgba(255,255,255,.9); }
+.affiliations.with-logos sup { align-self: flex-start; margin-right: -4px; color: rgba(255,255,255,.6); }
+.logo-km { height: 19px; width: auto; display: block; }
+.logo-ku { height: 42px; width: auto; display: block; }
