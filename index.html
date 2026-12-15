@@ -94,15 +94,18 @@
     <div class="stage">
       <div class="stage-head"><i class="st s1">Stage 1</i> Probabilistic temporal grounding <span>· every clip, cheap: narrows the search to 100</span></div>
       <div class="flow-row">
-        <span class="chip query">“The ego vehicle stops because an adult pedestrian jaywalks.”</span>
+        <span class="chip query">“A traffic cone or bollard is present, so the ego vehicle changes lanes.”</span>
         <span class="arrow">→</span>
-        <span class="chip formula">(ego stops) <b>because_of</b> (pedestrian jaywalks)</span>
+        <span class="chip formula">(ego changes lanes) <b>because_of</b> (cone or bollard)</span>
       </div>
       <div class="ranks" id="stage1-ranks"></div>
+      <p class="rprec">Top 6: <b>1 of 6</b> relevant · R-Precision 0.17</p>
+      <div class="rank-track" id="rank-track"></div>
     </div>
     <div class="stage">
       <div class="stage-head"><i class="st s2">Stage 2</i> Decision-model reranking <span>· VideoJev-4B reads query and video together and decides</span></div>
       <div class="ranks five" id="stage2-ranks"></div>
+      <p class="rprec">Top 6: <b>4 of 6</b> relevant · R-Precision 0.67</p>
     </div>
   </div>
 
@@ -118,17 +121,8 @@
       model is trained on CASCADE annotations supplemented with soft pseudo-labels distilled from a VLM-based teacher, while
       requiring no VLM at inference time. Stage&nbsp;2 reranks the top 100 candidates using a fine-tuned video-language model,
       VideoJev-4B, which jointly processes the full natural-language query and video clip. Our system ranked first on the
-      official test leaderboard with an R-Precision of 0.445 (second place: 0.434), achieving its largest margin on hard
+      official test leaderboard with an R-Precision of 0.445, achieving its largest margin on hard
       compositional queries.
-    </p>
-  </section>
-
-  <!-- ================= QUALITATIVE ================= -->
-  <section id="qualitative">
-    <h2>Retrieval Examples</h2>
-    <div class="qual" id="qual"></div>
-    <p class="caption">
-      <b>Real retrievals on 300 unseen clips,</b> checked against the CASCADE ground truth. Point at a clip to play it and see the model's probabilities. The last row is a failure case.
     </p>
   </section>
 
@@ -261,6 +255,15 @@
       <div class="b3" style="flex:40">40 min</div>
     </div>
     <div class="budget-axis"><span>0 h</span><span>2.5 h</span><span>6 h</span></div>
+  </section>
+
+  <!-- ================= QUALITATIVE ================= -->
+  <section id="qualitative">
+    <h2>Retrieval Examples</h2>
+    <div class="qual" id="qual"></div>
+    <p class="caption">
+      <b>Real retrievals on 300 unseen clips,</b> checked against the CASCADE ground truth. Point at a clip to play it and see the model's probabilities.
+    </p>
   </section>
 
   <!-- ================= BIBTEX ================= -->

@@ -90,7 +90,7 @@
         q.match.forEach(function (m, j) {
           phaseT.push(setTimeout(function () { cards[m].forEach(function (c) { c.classList.add("on"); }); }, reduce ? 0 : j * 90));
         });
-        statusEl.innerHTML = "<b>" + q.match.length + "</b> of 600+ clips match";
+        statusEl.innerHTML = "<b>" + q.total + "</b> of 600+ clips match";
       }, reduce ? 0 : 1300));
     });
   }
